@@ -17,6 +17,7 @@
     flask: '<path d="M9 4h6m-5 0v7l-5 7a1 1 0 0 0 1 2h12a1 1 0 0 0 1-2l-5-7V4M8 15h8"/>',
     target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
     book: '<path d="M5 4h13v16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m-2 13a2 2 0 0 1 2-2h12M8 8h6"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.2 1-1.2 1.8m0 3h.01"/>',
   };
   const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
   const percent = value => value === null || value === undefined ? "—" : `${value.toFixed(2)}%`;
@@ -41,6 +42,29 @@
   let view = "scores";
   let editingSubject = false;
   let announceTimer;
+  const tutorialDialog = $("#tutorial-dialog");
+  const canShowTutorial = typeof tutorialDialog?.showModal === "function";
+  const tutorialSteps = [
+    {
+      title: "Set up a subject",
+      copy: "Select the <strong>Add subject</strong> button next to My subjects. In <strong>Grading settings</strong>, match the passing threshold and category weights from your syllabus. The weights should add up to 100%.",
+    },
+    {
+      title: "Enter a score",
+      copy: "In <strong>Scores</strong>, put the points you got in <strong>Earned</strong> and the maximum points in <strong>Possible</strong>. For example, 18 out of 25 is 72% raw and 76.20% with the default Base 15.",
+    },
+    {
+      title: "Read your results",
+      copy: "Check <strong>Recorded results</strong> for your current grade based on the work you entered. Leave unfinished assessments blank. Use <strong>Add assessment</strong> to add another score.",
+    },
+    {
+      title: "Plan ahead",
+      copy: "Try expected scores in <strong>What-if</strong>. Your worksheet changes only if you select <strong>Apply to recorded scores</strong>. In <strong>Final exam target</strong>, enter the final’s total points and any remaining expected scores to see what you need.",
+    },
+  ];
+  let tutorialDismissed = false;
+  let tutorialStepIndex = 0;
+  let tutorialLauncher;
   const current = () => subjects.find(subject => subject.id === activeId);
   const calculations = subject => ({ ...subject, categories: model.activeCategories(subject) });
 
@@ -93,7 +117,10 @@
       </button>
       <button class="side-link sample-link" type="button" data-action="sample" aria-label="Load Sample Calculus 1 Scenario">${icon("book")}
         <span class="desktop-action">Load Sample Calculus 1 Scenario</span><span class="mobile-action" aria-hidden="true">Load sample</span>
-      </button>`;
+      </button>
+      ${canShowTutorial ? `<button class="side-link" type="button" data-action="start-tutorial" aria-haspopup="dialog">
+        ${icon("help")}How to use GradeTrack
+      </button>` : ""}`;
   }
 
   function renderHeader(subject) {
@@ -170,7 +197,7 @@
   function renderScores(subject) {
     return `<div class="ledger-layout">
       <section class="panel scores-column" aria-labelledby="worksheet-title">
-        <header class="panel-heading"><h2 id="worksheet-title">Score worksheet</h2>
+        <header class="panel-heading"><h2 id="worksheet-title" tabindex="-1">Score worksheet</h2>
           <p>Enter your earned and possible points. Grades update as you type.</p>
         </header>
         ${model.activeCategories(subject).map(assessmentTable).join("") || '<p class="panel-body">Add a category in Grading settings to start entering scores.</p>'}
@@ -547,6 +574,59 @@
     }
   }
 
+  function updateTutorialInvite() {
+    const invite = $("#tutorial-invite");
+    if (invite) invite.hidden = !canShowTutorial || tutorialDismissed || view !== "scores";
+  }
+
+  function dismissTutorialInvite() {
+    tutorialDismissed = true;
+    updateTutorialInvite();
+  }
+
+  function renderTutorialStep() {
+    const step = tutorialSteps[tutorialStepIndex];
+    setText($("#tutorial-progress"), `Step ${tutorialStepIndex + 1} of ${tutorialSteps.length}`);
+    setText($("#tutorial-step-title"), step.title);
+    $("#tutorial-step-copy").innerHTML = step.copy;
+    $("#tutorial-back").disabled = tutorialStepIndex === 0;
+    setText($("#tutorial-next"), tutorialStepIndex === tutorialSteps.length - 1 ? "Done" : "Next");
+  }
+
+  function openTutorial(launcher) {
+    if (!canShowTutorial || tutorialDialog.open) return;
+    tutorialLauncher = launcher;
+    tutorialStepIndex = 0;
+    renderTutorialStep();
+    tutorialDialog.showModal();
+    $("#tutorial-step-title").focus({ preventScroll: true });
+  }
+
+  function closeTutorial() {
+    dismissTutorialInvite();
+    tutorialDialog.close();
+    const focusTarget = tutorialLauncher?.id === "start-tutorial" ? $("#worksheet-title") : tutorialLauncher;
+    focusTarget?.focus({ preventScroll: true });
+    tutorialLauncher = null;
+  }
+
+  function changeTutorialStep(offset) {
+    const next = tutorialStepIndex + offset;
+    if (next < 0) return;
+    if (next === tutorialSteps.length) {
+      closeTutorial();
+      return;
+    }
+    tutorialStepIndex = next;
+    renderTutorialStep();
+    $("#tutorial-step-title").focus();
+  }
+
+  tutorialDialog?.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeTutorial();
+  });
+
   function render(focus = "") {
     const subject = current();
     renderSidebar();
@@ -554,6 +634,7 @@
     const views = { scores: renderScores, simulation: renderSimulation, predictor: renderPredictor, settings: renderSettings, compare: compareMarkup };
     $("#view").innerHTML = views[view](subject);
     if (view !== "compare") refresh();
+    updateTutorialInvite();
     if (focus) $(focus)?.focus();
   }
 
@@ -644,6 +725,14 @@
     const subject = current();
     const { action, id, category: categoryId, row: rowId } = control.dataset;
     switch (action) {
+      case "start-tutorial": openTutorial(control); break;
+      case "dismiss-tutorial-invite":
+        dismissTutorialInvite();
+        $("#worksheet-title").focus({ preventScroll: true });
+        break;
+      case "skip-tutorial": closeTutorial(); break;
+      case "tutorial-back": changeTutorialStep(-1); break;
+      case "tutorial-next": changeTutorialStep(1); break;
       case "new-subject": showSubjectDialog(false); break;
       case "rename": showSubjectDialog(true); break;
       case "cancel-dialog": $("#subject-dialog").close(); break;
