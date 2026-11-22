@@ -14,6 +14,51 @@
   <script defer src="app.js"></script>
 </head>
 <body>
+  <dialog class="welcome" id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-description">
+    <div class="welcome-content">
+      <img src="favicon.svg" width="56" height="56" alt="">
+      <h1 id="welcome-title">Welcome to GradeTrack</h1>
+      <p id="welcome-description">Calculate grades across subjects, try what-if scores, and see what you need on your final exam.</p>
+      <button class="button" type="button" id="open-calculator" autofocus>Open calculator</button>
+    </div>
+  </dialog>
+  <script>
+    (() => {
+      const welcome = document.getElementById("welcome");
+      if (typeof welcome.showModal !== "function") return;
+
+      let ready = false;
+      let elapsed = false;
+
+      function openCalculator() {
+        if (!welcome.open) return;
+        clearTimeout(welcomeTimer);
+        clearTimeout(startupTimer);
+        const startupStatus = document.getElementById("startup-status");
+        if (!ready && startupStatus) startupStatus.hidden = false;
+        welcome.close();
+        document.getElementById("main")?.focus({ preventScroll: true });
+      }
+
+      document.addEventListener("gradetrack:ready", () => {
+        ready = true;
+        document.getElementById("startup-status").hidden = true;
+        if (elapsed) openCalculator();
+      }, { once: true });
+      document.getElementById("open-calculator").addEventListener("click", openCalculator);
+      welcome.addEventListener("cancel", event => {
+        event.preventDefault();
+        openCalculator();
+      });
+
+      welcome.showModal();
+      const welcomeTimer = setTimeout(() => {
+        elapsed = true;
+        if (ready) openCalculator();
+      }, 2000);
+      const startupTimer = setTimeout(openCalculator, 4000);
+    })();
+  </script>
   <a class="skip-link" href="#main">Skip to calculator</a>
   <header class="masthead">
     <div class="brand">
@@ -40,6 +85,7 @@
     </aside>
     <main id="main" tabindex="-1">
       <div class="workspace">
+        <p class="panel startup-status" id="startup-status" role="status" hidden>GradeTrack is still starting. Reload if the worksheet doesn’t appear.</p>
         <header id="workspace-header"></header>
         <div id="view"></div>
       </div>

@@ -761,4 +761,5 @@
   });
 
   render();
+  document.dispatchEvent(new Event("gradetrack:ready"));
 })();

@@ -283,6 +283,32 @@ dialog h2 { margin-bottom: .9rem; }
 dialog input { min-height: 2.75rem !important; }
 .dialog-actions { display: flex; justify-content: end; gap: .6rem; margin-top: 1rem; }
 
+body:has(.welcome[open]) { overflow: hidden; }
+.welcome {
+  display: none; position: fixed; inset: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  padding: clamp(1rem, 5vw, 3rem); border: 0; border-radius: 0; box-shadow: none;
+  background: var(--maroon); color: var(--white); text-align: center; overscroll-behavior: contain;
+}
+.welcome[open] { display: flex; }
+.welcome-content { width: min(100%, 40rem); margin: auto; }
+.welcome img { display: block; margin: 0 auto 1.2rem; }
+.welcome h1 { font-size: clamp(2.8rem, 9vw, 5.25rem); }
+.welcome p {
+  max-width: 38ch; margin: .85rem auto 1.55rem;
+  color: #f8dee5; font-size: clamp(1rem, 3.5vw, 1.125rem);
+}
+.welcome .button { min-height: 2.75rem; padding-inline: 1rem; border-color: transparent; color: var(--maroon-dark); }
+.welcome .button:focus-visible { outline-color: #f8dee5; }
+.startup-status { padding: 1rem 1.25rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcome[open] .welcome-content { animation: welcome-enter 160ms ease-out both; }
+  @keyframes welcome-enter {
+    from { opacity: .75; transform: translateY(.25rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
 @media (max-width: 72rem) {
   .app-shell { grid-template-columns: 11.7rem minmax(0, 1fr); }
   .workspace { padding-inline: 1.375rem; }
