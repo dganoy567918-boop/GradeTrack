@@ -15,16 +15,53 @@
 </head>
 <body>
   <dialog class="welcome" id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-description">
+    <div class="welcome-art" aria-hidden="true">
+      <svg class="welcome-sketch welcome-graph" viewBox="0 0 270 150" focusable="false">
+        <g class="welcome-drift">
+          <path class="welcome-chalk" pathLength="1" d="M29 101H245m-108 31V17m-4 6 4-6 4 6m98 74 6 4-6 4"/>
+          <path class="welcome-guide" d="M58 97v8m39-8v8m79-8v8m39-8v8m-82-34h8m-8-30h8M191 101V67h-54"/>
+          <path class="welcome-chalk welcome-trace" pathLength="1" d="M55 23Q137 179 219 23"/>
+          <text x="250" y="105">x</text>
+          <text x="146" y="22">y</text>
+          <text x="158" y="133">f(x) = x²</text>
+        </g>
+      </svg>
+      <svg class="welcome-sketch welcome-triangle" viewBox="0 0 244 156" focusable="false">
+        <path class="welcome-guide" d="M15 119h194m-29 14V15m-87 104 87-39"/>
+        <path class="welcome-chalk" pathLength="1" d="M34 112 180 30v82Z"/>
+        <path class="welcome-chalk welcome-trace" pathLength="1" d="M166 112V98h14M56 100q5 5 6 12"/>
+        <text x="85" y="70">c</text>
+        <text x="189" y="77">a</text>
+        <text x="103" y="106">b</text>
+        <text x="65" y="146">a² + b² = c²</text>
+      </svg>
+      <svg class="welcome-sketch welcome-formula" viewBox="0 0 260 100" focusable="false">
+        <text class="welcome-equation" x="35" y="51">G = ∑ wᵢgᵢ</text>
+        <path class="welcome-chalk" pathLength="1" d="M32 63q76-3 154-1m-144 7q52-2 104-1"/>
+        <text x="100" y="91">∑ wᵢ = 1</text>
+      </svg>
+      <svg class="welcome-sketch welcome-circle" viewBox="0 0 226 169" focusable="false">
+        <g class="welcome-drift">
+          <path class="welcome-guide" d="M27 78h155m-83 71V11"/>
+          <circle class="welcome-chalk" pathLength="1" cx="99" cy="78" r="51"/>
+          <path class="welcome-chalk welcome-trace" pathLength="1" d="M99 78 139 46v32H99m16-12a20 20 0 0 1 4 12"/>
+          <text x="112" y="61">r</text>
+          <text x="124" y="75">θ</text>
+          <text x="131" y="143">x² + y² = r²</text>
+        </g>
+      </svg>
+    </div>
     <div class="welcome-content">
-      <img src="favicon.svg" width="56" height="56" alt="">
+      <img class="welcome-logo" src="favicon.svg" width="64" height="64" alt="">
       <h1 id="welcome-title">Welcome to GradeTrack</h1>
       <p id="welcome-description">Enter your scores, see your grade, and find out what you need on the final.</p>
       <div class="welcome-actions">
         <button class="button" type="button" id="welcome-scores" autofocus>Go to scores</button>
         <button class="button" type="button" id="welcome-tutorial">Start tutorial</button>
       </div>
-      <p class="welcome-note">The tutorial opens automatically. You can skip it anytime.</p>
+      <p class="welcome-note">You can also open the tutorial from Help.</p>
       <p class="welcome-credit">Developed by Derick Jay Ganoy</p>
+      <button class="welcome-skip" type="button" id="welcome-skip">Skip animation</button>
     </div>
   </dialog>
   <script>
@@ -32,15 +69,15 @@
       const welcome = document.getElementById("welcome");
       if (typeof welcome.showModal !== "function") return;
 
+      const scores = document.getElementById("welcome-scores");
+      const skip = document.getElementById("welcome-skip");
       let ready = false;
-      let elapsed = false;
 
-      function finishWelcome(destination = "tutorial") {
+      function finishWelcome(destination) {
         if (!welcome.open) return;
-        clearTimeout(welcomeTimer);
-        clearTimeout(startupTimer);
+        welcome.classList.remove("is-animating");
         const startupStatus = document.getElementById("startup-status");
-        if (!ready && startupStatus) startupStatus.hidden = false;
+        if (startupStatus) startupStatus.hidden = ready;
         welcome.close(destination);
         document.getElementById("main")?.focus({ preventScroll: true });
       }
@@ -48,21 +85,31 @@
       document.addEventListener("gradetrack:ready", () => {
         ready = true;
         document.getElementById("startup-status").hidden = true;
-        if (elapsed) finishWelcome();
       }, { once: true });
-      document.getElementById("welcome-scores").addEventListener("click", () => finishWelcome("scores"));
-      document.getElementById("welcome-tutorial").addEventListener("click", () => finishWelcome());
+      scores.addEventListener("click", () => finishWelcome("scores"));
+      document.getElementById("welcome-tutorial").addEventListener("click", () => finishWelcome("tutorial"));
       welcome.addEventListener("cancel", event => {
         event.preventDefault();
         finishWelcome("scores");
       });
 
+      const art = welcome.querySelector(".welcome-art");
+      function settleAnimation(event) {
+        if (event.target === art && event.animationName === "welcome-canvas") {
+          welcome.classList.remove("is-animating");
+        }
+      }
+      art.addEventListener("animationend", settleAnimation);
+      art.addEventListener("animationcancel", settleAnimation);
+      skip.addEventListener("click", () => {
+        scores.focus({ preventScroll: true });
+        welcome.classList.remove("is-animating");
+      });
+
+      if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        welcome.classList.add("is-animating");
+      }
       welcome.showModal();
-      const welcomeTimer = setTimeout(() => {
-        elapsed = true;
-        if (ready) finishWelcome();
-      }, 5000);
-      const startupTimer = setTimeout(finishWelcome, 7000);
     })();
   </script>
   <a class="skip-link" href="#main">Skip to calculator</a>
