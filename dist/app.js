@@ -62,7 +62,6 @@
       copy: "Try expected scores in <strong>What-if</strong>. Your worksheet changes only if you select <strong>Apply to recorded scores</strong>. In <strong>Final exam target</strong>, enter the final’s total points and any remaining expected scores to see what you need.",
     },
   ];
-  let tutorialDismissed = false;
   let tutorialStepIndex = 0;
   let tutorialLauncher;
   const current = () => subjects.find(subject => subject.id === activeId);
@@ -574,16 +573,6 @@
     }
   }
 
-  function updateTutorialInvite() {
-    const invite = $("#tutorial-invite");
-    if (invite) invite.hidden = !canShowTutorial || tutorialDismissed || view !== "scores";
-  }
-
-  function dismissTutorialInvite() {
-    tutorialDismissed = true;
-    updateTutorialInvite();
-  }
-
   function renderTutorialStep() {
     const step = tutorialSteps[tutorialStepIndex];
     setText($("#tutorial-progress"), `Step ${tutorialStepIndex + 1} of ${tutorialSteps.length}`);
@@ -603,9 +592,8 @@
   }
 
   function closeTutorial() {
-    dismissTutorialInvite();
     tutorialDialog.close();
-    const focusTarget = tutorialLauncher?.id === "start-tutorial" ? $("#worksheet-title") : tutorialLauncher;
+    const focusTarget = tutorialLauncher?.isConnected ? tutorialLauncher : $("#worksheet-title") ?? $("#main");
     focusTarget?.focus({ preventScroll: true });
     tutorialLauncher = null;
   }
@@ -634,7 +622,6 @@
     const views = { scores: renderScores, simulation: renderSimulation, predictor: renderPredictor, settings: renderSettings, compare: compareMarkup };
     $("#view").innerHTML = views[view](subject);
     if (view !== "compare") refresh();
-    updateTutorialInvite();
     if (focus) $(focus)?.focus();
   }
 
@@ -726,10 +713,6 @@
     const { action, id, category: categoryId, row: rowId } = control.dataset;
     switch (action) {
       case "start-tutorial": openTutorial(control); break;
-      case "dismiss-tutorial-invite":
-        dismissTutorialInvite();
-        $("#worksheet-title").focus({ preventScroll: true });
-        break;
       case "skip-tutorial": closeTutorial(); break;
       case "tutorial-back": changeTutorialStep(-1); break;
       case "tutorial-next": changeTutorialStep(1); break;
@@ -851,4 +834,11 @@
 
   render();
   document.dispatchEvent(new Event("gradetrack:ready"));
+
+  const welcome = $("#welcome");
+  if (welcome?.open) {
+    welcome.addEventListener("close", () => openTutorial(), { once: true });
+  } else {
+    openTutorial();
+  }
 })();

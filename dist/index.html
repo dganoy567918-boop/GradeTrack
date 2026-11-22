@@ -19,7 +19,7 @@
       <img src="favicon.svg" width="56" height="56" alt="">
       <h1 id="welcome-title">Welcome to GradeTrack</h1>
       <p id="welcome-description">Calculate grades across subjects, try what-if scores, and see what you need on your final exam.</p>
-      <button class="button" type="button" id="open-calculator" autofocus>Open calculator</button>
+      <button class="button" type="button" id="open-calculator" autofocus>Skip welcome</button>
     </div>
   </dialog>
   <script>
@@ -87,16 +87,6 @@
       <div class="workspace">
         <p class="panel startup-status" id="startup-status" role="status" hidden>GradeTrack is still starting. Reload if the worksheet doesn’t appear.</p>
         <header id="workspace-header"></header>
-        <section class="panel tutorial-invite" id="tutorial-invite" aria-labelledby="tutorial-invite-title" hidden>
-          <div>
-            <h2 id="tutorial-invite-title">New to GradeTrack?</h2>
-            <p>Learn how to enter scores and estimate your final grade.</p>
-          </div>
-          <div class="tutorial-invite-actions">
-            <button class="button primary" type="button" id="start-tutorial" data-action="start-tutorial" aria-haspopup="dialog">Start tutorial</button>
-            <button class="button text-button" type="button" data-action="dismiss-tutorial-invite">Skip for now</button>
-          </div>
-        </section>
         <div id="view"></div>
       </div>
       <div class="sr-only" id="announcer" role="status" aria-live="polite" aria-atomic="true"></div>

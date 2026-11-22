@@ -301,13 +301,7 @@ body:has(.welcome[open], .tutorial-dialog[open]) { overflow: hidden; }
 .welcome .button:focus-visible { outline-color: #f8dee5; }
 .startup-status { padding: 1rem 1.25rem; }
 
-.tutorial-invite:not([hidden]) {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1rem;
-  margin-bottom: 1rem; padding: .75rem 1rem; border-left: 3px solid var(--maroon); background: #fcf7f9;
-}
-.tutorial-invite h2 { font: 700 1.0625rem/1.2 var(--body); }
-.tutorial-invite p { margin-top: .15rem; color: var(--muted); }
-.tutorial-invite-actions, .tutorial-step-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.tutorial-step-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 .tutorial-dialog {
   width: min(33rem, calc(100% - 1.5rem)); max-width: none; max-height: calc(100% - 1.5rem);
   padding: 0; overflow: auto; overscroll-behavior: contain;
