@@ -103,7 +103,11 @@
       <p id="tutorial-step-copy"></p>
     </div>
     <div class="tutorial-dialog-actions">
-      <button class="button text-button" type="button" data-action="skip-tutorial">Skip tutorial</button>
+      <button class="button text-button tutorial-skip" type="button" data-action="skip-tutorial"
+        aria-labelledby="tutorial-skip-label" aria-describedby="tutorial-skip-caption">
+        <span id="tutorial-skip-label">Skip tutorial</span>
+        <small id="tutorial-skip-caption">I know ball</small>
+      </button>
       <div class="tutorial-step-actions">
         <button class="button" type="button" id="tutorial-back" data-action="tutorial-back">Back</button>
         <button class="button primary" type="button" id="tutorial-next" data-action="tutorial-next">Next</button>

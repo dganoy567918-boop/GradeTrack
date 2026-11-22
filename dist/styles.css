@@ -302,6 +302,8 @@ body:has(.welcome[open], .tutorial-dialog[open]) { overflow: hidden; }
 .startup-status { padding: 1rem 1.25rem; }
 
 .tutorial-step-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.tutorial-skip { flex-direction: column; gap: .125rem; }
+.tutorial-skip small { color: var(--muted); font-size: .8125rem; font-weight: 400; }
 .tutorial-dialog {
   width: min(33rem, calc(100% - 1.5rem)); max-width: none; max-height: calc(100% - 1.5rem);
   padding: 0; overflow: auto; overscroll-behavior: contain;
