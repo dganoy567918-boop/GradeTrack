@@ -162,6 +162,20 @@
       </div>
     </div>
   </dialog>
+  <dialog class="grade-reveal-dialog" id="grade-reveal-dialog" aria-labelledby="grade-reveal-title">
+    <header class="grade-reveal-header">
+      <h2 id="grade-reveal-title">Your estimated final grade</h2>
+    </header>
+    <div id="grade-reveal-wait" class="grade-reveal-wait">
+      <p>Revealing in<span class="sr-only"> three seconds.</span></p>
+      <span id="grade-reveal-count" aria-hidden="true">3</span>
+    </div>
+    <div id="grade-reveal-result" class="grade-reveal-result" hidden></div>
+    <div class="grade-reveal-actions">
+      <button class="button" type="button" data-action="close-grade-reveal">Back to estimate</button>
+      <button class="button primary" type="button" id="grade-reveal-now" data-action="show-grade-reveal" autofocus>Show now</button>
+    </div>
+  </dialog>
   <dialog id="subject-dialog" aria-labelledby="subject-dialog-title">
     <form id="subject-form">
       <h2 id="subject-dialog-title">Add a subject</h2>
