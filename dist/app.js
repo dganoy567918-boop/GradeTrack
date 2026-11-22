@@ -375,8 +375,9 @@
         <div class="panel-body settings-group">
           <h3>Grade equivalency</h3>
           <label class="checkbox"><input type="checkbox" data-group="scale-toggle"${checked(subject.scaleEnabled)}>
-            <span>Use the provisional University of Mindanao grading scale</span></label>
-              <p class="panel-note">Each band starts at its exact minimum. Classification uses full precision, before rounding for display.</p>
+            <span>Show letter and point grades</span></label>
+          <p class="panel-note">The default is the provisional University of Mindanao scale. You can edit the grade bands for each subject.</p>
+          ${subject.scaleEnabled ? '<p class="panel-note">Percentages are compared with each band’s minimum before rounding for display.</p>' : ""}
           ${subject.scaleEnabled ? scaleEditor(subject) : ""}
         </div>
       </section>
@@ -396,7 +397,7 @@
         ${numeric({ id: `scale-${index}-points`, label: "Point grade", value: band.points, group: "scale", key: "points", data: `data-index="${index}"` })}
       </div>`).join("")}
       <p class="field-error" id="scale-error" role="status"></p>
-      ${button("reset-scale", "Reset scale", { className: "small" })}
+      ${button("reset-scale", "Reset to default scale", { className: "small" })}
     </div>`;
   }
 

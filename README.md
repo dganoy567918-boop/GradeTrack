@@ -15,7 +15,7 @@ Open **Subject options** to find **Grading settings** and **Compare subjects**. 
 - An overall course grade requires category weights totaling 100% and every assessment in each positive-weight category. The exam progress summary covers categories marked **Exams**. The final has its own category type.
 - The sample’s combined participation option replaces both participation categories with one direct contribution of up to 30 percentage points. Switch back to recover their independent entries.
 - **What-if** and **Final exam target** share expected assessment scores. Forecasts use recorded values for blank entries, with an explicit option to give missing earned scores zero when totals are known. The final exam target shows the score needed with the other inputs held fixed. If uniformly weighted questions are specified, the calculator rounds up to a whole answer and projects the grade at that attainable score.
-- The optional UM grade conversion is a provisional, editable reference. A grade enters a band at its exact minimum. Display rounding does not determine passing status or grade equivalency.
+- New subjects use the provisional University of Mindanao grade scale by default. In **Grading settings**, edit the bands for the selected subject or turn off letter and point grades. A grade enters a band at its exact minimum using its full precision.
 
 Subjects, scores, settings, and simulations live in temporary memory. Refreshing or closing the page clears them. The application does not send scores to a server or store them on the device.
 
