@@ -41,18 +41,6 @@
   const canShowTutorial = typeof tutorialDialog?.showModal === "function";
   const tutorialSteps = [
     {
-      title: "Set up a subject",
-      view: "scores",
-      target: '[data-action="new-subject"]',
-      copy: "Use <strong>Add subject</strong> to create a worksheet for another class. The <strong>Subject</strong> selector lets you switch between them.",
-    },
-    {
-      title: "Configure grading",
-      view: "settings",
-      target: "#setting-target",
-      copy: "Open <strong>Grading settings</strong> from <strong>Subject options</strong>. Enter the passing threshold and category weights from your syllabus. The weights should add up to 100%.",
-    },
-    {
       title: "Enter a score",
       view: "scores",
       target: ".score-points",
@@ -65,6 +53,18 @@
       view: "scores",
       target: "#recorded-overview",
       copy: "<strong>Course grade so far</strong> combines your recorded work across the subject. Leave unfinished assessments blank.",
+    },
+    {
+      title: "Set up a subject",
+      view: "scores",
+      target: '[data-action="new-subject"]',
+      copy: "Use <strong>Add subject</strong> to create a worksheet for another class. The <strong>Subject</strong> selector lets you switch between them.",
+    },
+    {
+      title: "Configure grading",
+      view: "settings",
+      target: "#setting-target",
+      copy: "Open <strong>Grading settings</strong> from <strong>Subject options</strong>. Enter the passing threshold and category weights from your syllabus. The weights should add up to 100%.",
     },
     {
       title: "Try different scores",
@@ -207,7 +207,7 @@
     return `<div class="score-layout">
       <section class="score-start" aria-labelledby="worksheet-title">
         <header class="score-intro"><h1 id="worksheet-title" tabindex="-1">Enter scores</h1>
-          <p>For 18 out of 25, enter 18 and 25.</p>
+          <p>For 18 out of 25, enter 18 and 25. Your grade updates as you type.</p>
         </header>
         ${first ? scoreCategory(first, true) : '<p class="panel panel-body">Add a category in Grading settings to start entering scores.</p>'}
       </section>
@@ -948,4 +948,15 @@
   render();
   $("#help-options").hidden = false;
   $("#tutorial-launch").hidden = !canShowTutorial;
+  document.dispatchEvent(new Event("gradetrack:ready"));
+
+  const welcome = $("#welcome");
+  const startWelcomeTutorial = () => {
+    if (welcome.returnValue !== "scores") openTutorial();
+  };
+  if (welcome?.open) {
+    welcome.addEventListener("close", startWelcomeTutorial, { once: true });
+  } else if (welcome) {
+    startWelcomeTutorial();
+  }
 })();

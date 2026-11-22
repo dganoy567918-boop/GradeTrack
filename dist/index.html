@@ -14,6 +14,56 @@
   <script defer src="app.js"></script>
 </head>
 <body>
+  <dialog class="welcome" id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-description">
+    <div class="welcome-content">
+      <img src="favicon.svg" width="56" height="56" alt="">
+      <h1 id="welcome-title">Welcome to GradeTrack</h1>
+      <p id="welcome-description">Enter your scores, see your grade, and find out what you need on the final.</p>
+      <div class="welcome-actions">
+        <button class="button" type="button" id="welcome-scores" autofocus>Go to scores</button>
+        <button class="button" type="button" id="welcome-tutorial">Start tutorial</button>
+      </div>
+      <p class="welcome-note">The tutorial opens automatically. You can skip it anytime.</p>
+    </div>
+  </dialog>
+  <script>
+    (() => {
+      const welcome = document.getElementById("welcome");
+      if (typeof welcome.showModal !== "function") return;
+
+      let ready = false;
+      let elapsed = false;
+
+      function finishWelcome(destination = "tutorial") {
+        if (!welcome.open) return;
+        clearTimeout(welcomeTimer);
+        clearTimeout(startupTimer);
+        const startupStatus = document.getElementById("startup-status");
+        if (!ready && startupStatus) startupStatus.hidden = false;
+        welcome.close(destination);
+        document.getElementById("main")?.focus({ preventScroll: true });
+      }
+
+      document.addEventListener("gradetrack:ready", () => {
+        ready = true;
+        document.getElementById("startup-status").hidden = true;
+        if (elapsed) finishWelcome();
+      }, { once: true });
+      document.getElementById("welcome-scores").addEventListener("click", () => finishWelcome("scores"));
+      document.getElementById("welcome-tutorial").addEventListener("click", () => finishWelcome());
+      welcome.addEventListener("cancel", event => {
+        event.preventDefault();
+        finishWelcome("scores");
+      });
+
+      welcome.showModal();
+      const welcomeTimer = setTimeout(() => {
+        elapsed = true;
+        if (ready) finishWelcome();
+      }, 5000);
+      const startupTimer = setTimeout(finishWelcome, 7000);
+    })();
+  </script>
   <a class="skip-link" href="#main">Skip to calculator</a>
   <header class="masthead">
     <div class="masthead-inner">
@@ -33,6 +83,7 @@
   </header>
   <main id="main" tabindex="-1">
     <div class="workspace">
+      <p class="panel startup-status" id="startup-status" role="status" hidden>GradeTrack is still starting. Reload if the worksheet doesn’t appear.</p>
       <div id="subject-tools"></div>
       <header id="workspace-header"></header>
       <div id="view"></div>
