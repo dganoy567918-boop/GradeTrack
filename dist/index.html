@@ -164,16 +164,19 @@
   </dialog>
   <dialog class="grade-reveal-dialog" id="grade-reveal-dialog" aria-labelledby="grade-reveal-title">
     <header class="grade-reveal-header">
-      <h2 id="grade-reveal-title">Your final course grade</h2>
+      <h2 id="grade-reveal-title">Final grade ready</h2>
     </header>
-    <div id="grade-reveal-wait" class="grade-reveal-wait">
+    <div id="grade-reveal-ready" class="grade-reveal-ready" hidden>
+      <p>See your overall grade and whether it meets your passing target.</p>
+    </div>
+    <div id="grade-reveal-wait" class="grade-reveal-wait" tabindex="-1" hidden>
       <p>Revealing in<span class="sr-only"> three seconds.</span></p>
       <span id="grade-reveal-count" aria-hidden="true">3</span>
     </div>
     <div id="grade-reveal-result" class="grade-reveal-result" hidden></div>
     <div class="grade-reveal-actions">
-      <button class="button" type="button" data-action="close-grade-reveal">Back to scores</button>
-      <button class="button primary" type="button" id="grade-reveal-now" data-action="show-grade-reveal" autofocus>Show now</button>
+      <button class="button primary" type="button" id="grade-reveal-start" data-action="start-grade-reveal" autofocus>Reveal final grade</button>
+      <button class="button" type="button" id="grade-reveal-back" data-action="close-grade-reveal" hidden>Back to scores</button>
     </div>
   </dialog>
   <dialog id="subject-dialog" aria-labelledby="subject-dialog-title">

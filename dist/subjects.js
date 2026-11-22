@@ -37,6 +37,7 @@
       id: id(), name, sample, base: "15", target: "75", categories, combined,
       scaleEnabled: true, scale: window.GradeTrackGrading.umScale(),
       revealEstimates: {},
+      revealedGradeKey: null,
       trials: {}, useZero: false, prediction: { rowId: "", total: null, expected: "", uniform: false, count: "", perQuestion: "" },
     };
   }
