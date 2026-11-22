@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#701c32">
+  <meta name="description" content="Calculate, compare, and plan your university grades in one private workspace.">
+  <title>GradeTrack · University Grade Calculator</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="grading.js"></script>
+  <script defer src="calculator.js"></script>
+  <script defer src="subjects.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to calculator</a>
+  <header class="masthead">
+    <div class="brand">
+      <img src="favicon.svg" width="34" height="34" alt="">
+      <span>GradeTrack</span>
+    </div>
+    <span class="masthead-caption">University grade calculator</span>
+    <span class="session-label"><i aria-hidden="true"></i> Private session</span>
+  </header>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Subjects">
+      <div class="sidebar-inner">
+        <div class="sidebar-title">
+          <h2>My subjects</h2>
+          <button class="icon-button add-subject" type="button" data-action="new-subject" aria-label="Add subject" title="Add subject">+</button>
+        </div>
+        <nav id="subject-nav" aria-label="Switch subjects"></nav>
+        <div class="side-actions" id="side-actions"></div>
+      </div>
+      <div class="privacy-note">
+        <span class="privacy-icon" aria-hidden="true"></span>
+        <div><strong>Your scores stay here</strong><p>Scores reset when you refresh or close this page.</p></div>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div class="workspace">
+        <header id="workspace-header"></header>
+        <div id="view"></div>
+      </div>
+      <div class="sr-only" id="announcer" role="status" aria-live="polite" aria-atomic="true"></div>
+      <noscript><p class="panel">Enable JavaScript in your browser to use the calculator.</p></noscript>
+    </main>
+  </div>
+  <dialog id="subject-dialog" aria-labelledby="subject-dialog-title">
+    <form id="subject-form">
+      <h2 id="subject-dialog-title">Add a subject</h2>
+      <label for="subject-name">Subject name</label>
+      <input id="subject-name" name="name" maxlength="80" required autocomplete="off" placeholder="e.g. Calculus 1">
+      <p class="field-error" id="subject-name-error"></p>
+      <div class="dialog-actions">
+        <button class="button" type="button" data-action="cancel-dialog">Cancel</button>
+        <button class="button primary" type="submit" id="subject-submit">Add subject</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
