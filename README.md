@@ -4,9 +4,9 @@ GradeTrack is a multi-subject university grade calculator. It runs entirely in t
 
 ## Run locally
 
-Open [dist/index.html](dist/index.html) in a browser, or serve the `dist` folder with VS Code Live Server. The calculator includes its fonts and works offline. It begins with an editable, blank subject. **Load Sample Calculus 1 Scenario** creates a separate subject with six example exams.
+Open [dist/index.html](dist/index.html) in a browser, or serve the `dist` folder with VS Code Live Server. The calculator includes its fonts and works offline. Start by entering **Points earned** and **Points possible** in **Scores**. **Help** offers the guided tutorial and a separate sample subject with six example exams.
 
-Use **Grading settings** to set the base, passing threshold, assessment types, weights, and aggregation. The starter weights are 35% exams, 35% final, and 30% coursework. **Compare subjects** shows recorded grade, exam average, progress, and passing target side by side.
+Open **Subject options** to find **Grading settings** and **Compare subjects**. The starter weights are 35% exams, 35% final, and 30% coursework. Open **Plan ahead** to try different scores or find the score you need on the final.
 
 ## How grades are calculated
 

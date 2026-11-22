@@ -14,85 +14,32 @@
   <script defer src="app.js"></script>
 </head>
 <body>
-  <dialog class="welcome" id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-description">
-    <div class="welcome-content">
-      <img src="favicon.svg" width="56" height="56" alt="">
-      <h1 id="welcome-title">Welcome to GradeTrack</h1>
-      <p id="welcome-description">Calculate grades across subjects, try what-if scores, and see what you need on your final exam.</p>
-      <button class="button" type="button" id="open-calculator" autofocus>Skip welcome</button>
-    </div>
-  </dialog>
-  <script>
-    (() => {
-      const welcome = document.getElementById("welcome");
-      if (typeof welcome.showModal !== "function") return;
-
-      let ready = false;
-      let elapsed = false;
-
-      function openCalculator() {
-        if (!welcome.open) return;
-        clearTimeout(welcomeTimer);
-        clearTimeout(startupTimer);
-        const startupStatus = document.getElementById("startup-status");
-        if (!ready && startupStatus) startupStatus.hidden = false;
-        welcome.close();
-        document.getElementById("main")?.focus({ preventScroll: true });
-      }
-
-      document.addEventListener("gradetrack:ready", () => {
-        ready = true;
-        document.getElementById("startup-status").hidden = true;
-        if (elapsed) openCalculator();
-      }, { once: true });
-      document.getElementById("open-calculator").addEventListener("click", openCalculator);
-      welcome.addEventListener("cancel", event => {
-        event.preventDefault();
-        openCalculator();
-      });
-
-      welcome.showModal();
-      const welcomeTimer = setTimeout(() => {
-        elapsed = true;
-        if (ready) openCalculator();
-      }, 5000);
-      const startupTimer = setTimeout(openCalculator, 7000);
-    })();
-  </script>
   <a class="skip-link" href="#main">Skip to calculator</a>
   <header class="masthead">
-    <div class="brand">
-      <img src="favicon.svg" width="34" height="34" alt="">
-      <span>GradeTrack</span>
-    </div>
-    <span class="masthead-caption">University grade calculator</span>
-    <span class="session-label"><i aria-hidden="true"></i> Private session</span>
-  </header>
-  <div class="app-shell">
-    <aside class="sidebar" aria-label="Subjects">
-      <div class="sidebar-inner">
-        <div class="sidebar-title">
-          <h2>My subjects</h2>
-          <button class="icon-button add-subject" type="button" data-action="new-subject" aria-label="Add subject" title="Add subject">+</button>
+    <div class="masthead-inner">
+      <div class="brand">
+        <img src="favicon.svg" width="34" height="34" alt="">
+        <span>GradeTrack</span>
+      </div>
+      <details class="action-disclosure help-options" id="help-options" hidden>
+        <summary class="button" id="help-toggle">Help</summary>
+        <div class="action-panel">
+          <button class="button" type="button" id="tutorial-launch" data-action="start-tutorial" aria-haspopup="dialog" hidden>Guided tutorial</button>
+          <button class="button" type="button" data-action="sample">Load sample</button>
+          <p>Scores reset when you refresh or close this page.</p>
         </div>
-        <nav id="subject-nav" aria-label="Switch subjects"></nav>
-        <div class="side-actions" id="side-actions"></div>
-      </div>
-      <div class="privacy-note">
-        <span class="privacy-icon" aria-hidden="true"></span>
-        <div><strong>Your scores stay here</strong><p>Scores reset when you refresh or close this page.</p></div>
-      </div>
-    </aside>
-    <main id="main" tabindex="-1">
-      <div class="workspace">
-        <p class="panel startup-status" id="startup-status" role="status" hidden>GradeTrack is still starting. Reload if the worksheet doesn’t appear.</p>
-        <header id="workspace-header"></header>
-        <div id="view"></div>
-      </div>
-      <div class="sr-only" id="announcer" role="status" aria-live="polite" aria-atomic="true"></div>
-      <noscript><p class="panel">Enable JavaScript in your browser to use the calculator.</p></noscript>
-    </main>
-  </div>
+      </details>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="workspace">
+      <div id="subject-tools"></div>
+      <header id="workspace-header"></header>
+      <div id="view"></div>
+      <noscript><p class="panel panel-body">Enable JavaScript in your browser to use the calculator.</p></noscript>
+    </div>
+    <div class="sr-only" id="announcer" role="status" aria-live="polite" aria-atomic="true"></div>
+  </main>
   <dialog class="tutorial-dialog" id="tutorial-dialog" aria-labelledby="tutorial-title">
     <div class="tutorial-spotlight" id="tutorial-spotlight" aria-hidden="true" hidden></div>
     <div class="tutorial-card" id="tutorial-card">

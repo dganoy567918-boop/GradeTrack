@@ -9,15 +9,9 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[char]);
   const icons = {
-    sheet: '<path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h6"/>',
     compare: '<path d="M4 20h16M7 16V9m5 7V4m5 12v-5"/>',
     settings: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--icon-fill,white)"/><circle cx="15" cy="17" r="2" fill="var(--icon-fill,white)"/>',
-    check: '<path d="m5 12 4 4L19 6"/>',
     x: '<path d="m6 6 12 12M18 6 6 18"/>',
-    flask: '<path d="M9 4h6m-5 0v7l-5 7a1 1 0 0 0 1 2h12a1 1 0 0 0 1-2l-5-7V4M8 15h8"/>',
-    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
-    book: '<path d="M5 4h13v16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m-2 13a2 2 0 0 1 2-2h12M8 8h6"/>',
-    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.2 1-1.2 1.8m0 3h.01"/>',
   };
   const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
   const percent = value => value === null || value === undefined ? "—" : `${value.toFixed(2)}%`;
@@ -38,6 +32,7 @@
   const setText = (element, value) => { if (element && element.textContent !== value) element.textContent = value; };
 
   const subjects = [model.subject("My subject")];
+  const scoreDisclosures = new Map();
   let activeId = subjects[0].id;
   let view = "scores";
   let editingSubject = false;
@@ -49,41 +44,41 @@
       title: "Set up a subject",
       view: "scores",
       target: '[data-action="new-subject"]',
-      copy: "The <strong>Add subject</strong> button next to My subjects creates a worksheet for another class. Give each subject its own name so you can switch between them.",
+      copy: "Use <strong>Add subject</strong> to create a worksheet for another class. The <strong>Subject</strong> selector lets you switch between them.",
     },
     {
       title: "Configure grading",
       view: "settings",
       target: "#setting-target",
-      copy: "In <strong>Grading settings</strong>, enter the passing threshold from your syllabus. Set the weights under <strong>Assessment categories</strong> below so they add up to 100%.",
+      copy: "Open <strong>Grading settings</strong> from <strong>Subject options</strong>. Enter the passing threshold and category weights from your syllabus. The weights should add up to 100%.",
     },
     {
       title: "Enter a score",
       view: "scores",
-      target: ".score-table tbody tr",
+      target: ".score-points",
       fallback: '[data-action="add-row"]',
-      copy: "In <strong>Scores</strong>, put the points you got in <strong>Earned</strong> and the maximum points in <strong>Possible</strong>. For example, 18 out of 25 is 72% raw and 76.20% with the default Base 15.",
+      copy: "Enter the points you got and the points possible. For 18 out of 25, enter 18 and 25. The <strong>Grade for this assessment</strong> is 76.20% with the default Base 15.",
       fallbackCopy: "Use <strong>Add assessment</strong> in the worksheet to create a score row. If your subject has no categories, add one in <strong>Grading settings</strong> first.",
     },
     {
       title: "Read your results",
       view: "scores",
       target: "#recorded-overview",
-      copy: "<strong>Recorded results</strong> shows your current grade based on the work you entered. Leave unfinished assessments blank.",
+      copy: "<strong>Course grade so far</strong> combines your recorded work across the subject. Leave unfinished assessments blank.",
     },
     {
-      title: "Try a What-if score",
+      title: "Try different scores",
       view: "simulation",
       target: ".trial-row",
       fallback: "#tutorial-what-if-empty",
-      copy: "Enter an estimate in the highlighted row to see how it could affect your grade. Your worksheet changes only if you select <strong>Apply to recorded scores</strong>.",
-      fallbackCopy: "Add an assessment in <strong>Scores</strong> first. Then return to <strong>What-if</strong> to try an expected score.",
+      copy: "In <strong>Plan ahead</strong>, choose <strong>Try different scores</strong> and enter an estimate. The worksheet changes only if you select <strong>Apply to recorded scores</strong>.",
+      fallbackCopy: "Add an assessment in <strong>Scores</strong>, then return to <strong>Try different scores</strong> to enter an estimate.",
     },
     {
       title: "Find your final exam target",
       view: "predictor",
       target: "#predict-total",
-      copy: "Enter the <strong>Final exam total points</strong> and any remaining expected scores. GradeTrack shows the minimum score you need to reach your passing threshold.",
+      copy: "Choose <strong>Find the score I need on the final</strong> under <strong>Plan ahead</strong>. Enter the final exam total points and your remaining expected scores to see what you need.",
     },
   ];
   let tutorialStepIndex = 0;
@@ -107,11 +102,12 @@
       aria-label="${esc(label)}" title="${esc(label)}">${icon("x")}</button>`;
   }
 
-  function numeric({ id, label, value, group, key, data = "", placeholder = "", visible = true, integer = false }) {
+  function numeric({ id, label, value, group, key, data = "", placeholder = "", context = "", integer = false }) {
     return `<div class="field">
-      <label class="${visible ? "" : "sr-only"}" for="${id}">${esc(label)}</label>
+      <label for="${id}">${esc(label)}</label>
       <input id="${id}" type="number" inputmode="${integer ? "numeric" : "decimal"}" step="${integer ? "1" : "any"}"
         value="${esc(value)}" placeholder="${esc(placeholder)}" data-group="${group}" data-key="${key}" ${data}
+        ${context ? `aria-label="${esc(label)} for ${esc(context)}"` : ""}
         aria-describedby="${id}-error" autocomplete="off">
       <p class="field-error" id="${id}-error"></p>
     </div>`;
@@ -125,54 +121,46 @@
     else control.removeAttribute("aria-invalid");
   }
 
-  function renderSidebar() {
-    $("#subject-nav").innerHTML = `<div class="subject-list">${subjects.map(subject => `
-      <button type="button" class="subject-link" data-action="select-subject" data-id="${subject.id}"
-        ${view !== "compare" && activeId === subject.id ? 'aria-current="page"' : ""}>
-        ${icon("sheet")}<span>${esc(subject.name)}</span>
-      </button>`).join("")}</div>
-      <div class="mobile-subject"><label class="sr-only" for="subject-switch">Switch subjects</label>
+  function renderSubjectTools() {
+    $("#subject-tools").innerHTML = `<div class="subject-toolbar">
+      <div class="field subject-picker">
+        <label for="subject-switch">Subject</label>
         <select id="subject-switch">${subjects.map(subject => `<option value="${subject.id}"${selected(activeId === subject.id)}>${esc(subject.name)}</option>`).join("")}</select>
-      </div>`;
-    $("#side-actions").innerHTML = `
-      <button class="side-link" type="button" id="compare-button" data-action="view" data-view="compare" ${view === "compare" ? 'aria-current="page"' : ""}>
-        ${icon("compare")}Compare subjects
-      </button>
-      <button class="side-link sample-link" type="button" data-action="sample" aria-label="Load Sample Calculus 1 Scenario">${icon("book")}
-        <span class="desktop-action">Load Sample Calculus 1 Scenario</span><span class="mobile-action" aria-hidden="true">Load sample</span>
-      </button>
-      ${canShowTutorial ? `<button class="side-link" type="button" id="tutorial-launch" data-action="start-tutorial" aria-haspopup="dialog">
-        ${icon("help")}How to use GradeTrack
-      </button>` : ""}`;
-  }
-
-  function renderHeader(subject) {
-    if (view === "compare") {
-      $("#workspace-header").innerHTML = `<div class="workspace-heading">
-        <div><h1 tabindex="-1">Compare subjects</h1><p>Review recorded grades and assessment progress across subjects.</p></div>
-        ${button("view", "Back to scores", { data: ' data-view="scores"' })}
-      </div>`;
-      return;
-    }
-
-    const tabs = [
-      ["scores", "Scores", "sheet"], ["simulation", "What-if", "flask"], ["predictor", "Final exam target", "target"],
-    ];
-    $("#workspace-header").innerHTML = `<div class="workspace-heading">
-      <div><h1 tabindex="-1">${esc(subject.name)}</h1><p id="subject-facts"></p></div>
-      ${button("view", "Grading settings", { id: "settings-button", icon: "settings",
-        className: view === "settings" ? "marked" : "", data: ` data-view="settings"${view === "settings" ? ' aria-current="page"' : ""}` })}
       </div>
-      <nav class="view-nav" aria-label="Subject workspace">
-        ${tabs.map(([key, label, symbol]) => `<button type="button" data-action="view" data-view="${key}" id="view-${key}"
-          ${view === key ? 'aria-current="page"' : ""}>${icon(symbol)}${label}</button>`).join("")}
-      </nav>`;
+      <div class="subject-actions">
+        ${button("new-subject", "Add subject")}
+        <details class="action-disclosure">
+          <summary class="button">Subject options</summary>
+          <div class="action-panel">
+            ${button("view", "Grading settings", { data: ' data-view="settings"', icon: "settings" })}
+            ${button("view", "Compare subjects", { data: ' data-view="compare"', icon: "compare" })}
+          </div>
+        </details>
+      </div>
+    </div>`;
   }
 
-  function assessmentTable(category) {
+  function renderHeader() {
+    const planning = view === "simulation" || view === "predictor";
+    const navButton = (id, destination, label, active) =>
+      `<button type="button" id="${id}" data-action="view" data-view="${destination}"${active ? ' aria-current="page"' : ""}>${label}</button>`;
+    $("#workspace-header").innerHTML = `
+      <nav class="view-nav" aria-label="Calculator">
+        ${navButton("view-scores", "scores", "Scores", view === "scores")}
+        ${navButton("view-plan", planning ? view : "simulation", "Plan ahead", planning)}
+      </nav>
+      ${planning ? `<nav class="plan-navigation" aria-label="Planning tools">
+        ${navButton("view-simulation", "simulation", "Try different scores", view === "simulation")}
+        ${navButton("view-predictor", "predictor", "Find the score I need on the final", view === "predictor")}
+      </nav>` : ""}
+      ${view === "compare" ? '<h1 class="view-title" tabindex="-1">Compare subjects</h1>' : ""}`;
+  }
+
+  function scoreCategory(category, initiallyOpen = false) {
     const title = nameOf(category, "Untitled category");
     const direct = category.mode === "contribution";
     const data = `data-category="${category.id}"`;
+    const disclosure = `category-${category.id}`;
     const rows = category.rows.map(row => {
       const name = nameOf(row, "Untitled assessment");
       const scope = `data-row="${row.id}"`;
@@ -181,54 +169,56 @@
         <span class="direct-cap">out of ${esc(category.weight)} weighted points</span>
         <span id="row-${row.id}-status"></span>
       </div>`;
-      return `<tr role="row" id="row-${row.id}">
-        <th scope="row" role="rowheader" class="assessment-name">
+      return `<div class="score-row" id="row-${row.id}">
+        <div class="score-row-heading">
           <label class="sr-only" for="name-${row.id}">Assessment name for ${esc(name)}</label>
           <input id="name-${row.id}" class="name-input" value="${esc(row.name)}" maxlength="80" placeholder="Assessment name"
             data-group="row-name" ${scope} autocomplete="off">
-        </th>
-        <td role="cell" class="earned-cell">${numeric({ id: `actual-${row.id}-earned`, label: `Earned points for ${name}`, value: row.earned, group: "actual", key: "earned", data: scope, placeholder: "—", visible: false })}</td>
-        <td role="cell" class="total-cell">${numeric({ id: `actual-${row.id}-total`, label: `Possible points for ${name}`, value: row.total, group: "actual", key: "total", data: scope, placeholder: "—", visible: false })}</td>
-        <td role="cell" class="metric-cell raw-cell"><span class="mobile-label">Raw</span><span id="row-${row.id}-raw"></span></td>
-        <td role="cell" class="metric-cell adjusted-cell"><span class="mobile-label">Adjusted</span><strong id="row-${row.id}-adjusted"></strong></td>
-        <td role="cell" class="status-cell"><span id="row-${row.id}-status"></span></td>
-        <td role="cell" class="row-actions">${removeButton("remove-row", `Remove ${name}`, `${data} ${scope}`)}</td>
-      </tr>`;
+          ${removeButton("remove-row", `Remove ${name}`, `${data} ${scope}`)}
+        </div>
+        <div class="score-points">
+          ${numeric({ id: `actual-${row.id}-earned`, label: "Points earned", context: name, value: row.earned, group: "actual", key: "earned", data: scope, placeholder: "—" })}
+          ${numeric({ id: `actual-${row.id}-total`, label: "Points possible", context: name, value: row.total, group: "actual", key: "total", data: scope, placeholder: "—" })}
+        </div>
+        <div class="assessment-grade">
+          <span>Grade for this assessment</span>
+          <strong id="row-${row.id}-adjusted"></strong>
+        </div>
+        <details class="row-grade-details" data-score-disclosure="grade-${row.id}"${scoreDisclosures.get(`grade-${row.id}`) ? " open" : ""}>
+          <summary>Grade details<span class="sr-only"> for <span id="grade-details-name-${row.id}">${esc(name)}</span></span></summary>
+          <div class="grade-details-content">
+            <div class="raw-grade"><span>Raw score</span> <strong id="row-${row.id}-raw"></strong></div>
+            <p id="row-${row.id}-formula"></p>
+            <p id="row-${row.id}-contribution" hidden></p>
+            <span id="row-${row.id}-status"></span>
+          </div>
+        </details>
+      </div>`;
     }).join("");
-    return `<section class="assessment-section" aria-labelledby="category-${category.id}">
-      <header class="category-heading">
-        <div><h3 id="category-${category.id}">${esc(title)}</h3>
-        <p>${direct ? "Direct contribution" : category.mode === "points" ? "Weighted by possible points" : "Equal weight per assessment"}</p></div>
-        <span class="weight-label">${grading.percentage(category.weight) === null ? "Weight needed" : `${esc(category.weight)}% weight`}</span>
-      </header>
-      ${direct ? rows : category.rows.length ? `<table class="score-table" role="table" aria-labelledby="category-${category.id}">
-        <colgroup><col class="name-col"><col class="points-col"><col class="points-col"><col class="metric-col"><col class="metric-col"><col class="status-col"><col class="action-col"></colgroup>
-        <thead role="rowgroup"><tr role="row">
-          <th scope="col" role="columnheader">Assessment</th><th scope="col" role="columnheader">Earned</th>
-          <th scope="col" role="columnheader">Possible</th><th scope="col" role="columnheader">Raw</th>
-          <th scope="col" role="columnheader">Adjusted</th><th scope="col" role="columnheader">Status</th>
-          <th scope="col" role="columnheader"><span class="sr-only">Actions</span></th>
-        </tr></thead><tbody role="rowgroup">${rows}</tbody>
-      </table>` : '<p class="category-empty">Add an assessment to enter scores for this category.</p>'}
-      <footer class="category-footer">
-        ${direct ? "" : button("add-row", "+ Add assessment", { className: "text-button", data })}
-        <span class="category-metric" id="category-${category.id}-result"></span>
-      </footer>
-    </section>`;
+    return `<details class="panel score-category" data-score-disclosure="${disclosure}"${(scoreDisclosures.get(disclosure) ?? initiallyOpen) ? " open" : ""}>
+      <summary><span class="score-category-name">${esc(title)}</span><span class="recorded-count" id="category-${category.id}-count"></span></summary>
+      ${rows || '<p class="panel-body">Add an assessment to enter scores for this category.</p>'}
+      ${direct ? "" : `<div class="category-footer">${button("add-row", "Add assessment", { className: "text-button", data })}</div>`}
+    </details>`;
   }
 
   function renderScores(subject) {
-    return `<div class="ledger-layout">
-      <section class="panel scores-column" aria-labelledby="worksheet-title">
-        <header class="panel-heading"><h2 id="worksheet-title" tabindex="-1">Score worksheet</h2>
-          <p>Enter your earned and possible points. Grades update as you type.</p>
+    const [first, ...other] = model.activeCategories(subject);
+    return `<div class="score-layout">
+      <section class="score-start" aria-labelledby="worksheet-title">
+        <header class="score-intro"><h1 id="worksheet-title" tabindex="-1">Enter scores</h1>
+          <p>For 18 out of 25, enter 18 and 25.</p>
         </header>
-        ${model.activeCategories(subject).map(assessmentTable).join("") || '<p class="panel-body">Add a category in Grading settings to start entering scores.</p>'}
+        ${first ? scoreCategory(first, true) : '<p class="panel panel-body">Add a category in Grading settings to start entering scores.</p>'}
       </section>
-      <aside class="ledger-aside" aria-label="Recorded results and progress">
+      <aside class="score-results" aria-label="Course results">
         <section id="recorded-overview" class="recorded-overview"></section>
-        <div id="recorded-details" class="recorded-details"></div>
+        <details class="panel course-breakdown" data-score-disclosure="course-${subject.id}"${scoreDisclosures.get(`course-${subject.id}`) ? " open" : ""}>
+          <summary>Course breakdown</summary>
+          <div id="recorded-details"></div>
+        </details>
       </aside>
+      ${other.length ? `<div class="score-extra">${other.map(category => scoreCategory(category)).join("")}</div>` : ""}
     </div>`;
   }
 
@@ -241,16 +231,15 @@
   function recordedMarkup(result, subject) {
     const available = result.current !== null;
     const grade = result.complete ? result.course : result.current;
-    const label = result.complete ? "Course grade" : "Current recorded grade";
-    let note = "Enter a score to see your recorded grade.";
+    const label = result.complete ? "Course grade" : "Course grade so far";
+    let note = "Enter a score to see how you’re doing in this subject.";
     if (!result.weights.valid) note = "Set category weights to 100% in Grading settings.";
     else if (result.base === null) note = "Set a valid grading base in Grading settings.";
     else if (available && !result.complete) note = `Based on ${compact(result.coverage)}% of course weight.`;
     else if (result.complete) note = result.target === null ? "All weighted assessments recorded."
       : grading.meets(grade, result.target) ? "Meets the passing target." : "Below the passing target.";
     else if (result.categories.some(category => category.average !== null)) note = "Enter all possible points to assign course weight.";
-    return `<header><h2>Recorded results</h2>${icon("sheet")}</header>
-      <p class="grade-label">${label}</p>
+    return `<header><h2>${label}</h2></header>
       <div class="grade-line"><strong>${percent(grade)}</strong>${bandMarkup(grade, subject)}</div>
       <p class="grade-note">${note}</p>
       <div class="recorded-target"><span>Passing target</span><strong>${result.target === null ? "—" : `${compact(result.target)}%`}</strong></div>`;
@@ -270,7 +259,11 @@
     <section class="panel compact-panel">
       <h2>Weighted contribution</h2>
       <dl class="summary-list weights-list">
-        ${model.activeCategories(subject).map((category, index) => `<div><dt>${esc(nameOf(category, "Untitled category"))}</dt><dd>${result.weights.valid ? contribution(result.categories[index].contribution) : "—"}</dd></div>`).join("")}
+        ${model.activeCategories(subject).map((category, index) => {
+          const recorded = result.categories[index];
+          const average = recorded.average === null ? "" : `Average ${percent(recorded.average)}`;
+          return `<div><dt>${esc(nameOf(category, "Untitled category"))}<small>${average}</small></dt><dd>${result.weights.valid ? contribution(recorded.contribution) : "—"}</dd></div>`;
+        }).join("")}
         <div class="total-line"><dt>Recorded total</dt><dd>${contribution(result.weighted)}</dd></div>
       </dl>
       <p class="panel-note">Contributions are shown in percentage points (pp).</p>
@@ -292,15 +285,16 @@
     $("#recorded-overview").innerHTML = recordedMarkup(result, subject);
     $("#recorded-details").innerHTML = detailsMarkup(result, subject);
     for (const category of result.categories) {
-      const progress = category.contribution === null || !result.weights.valid ? ""
-        : ` · ${contribution(category.contribution)} recorded`;
-      setText($(`#category-${category.id}-result`), category.average === null ? "" : `${percent(category.average)} category average${progress}`);
+      setText($(`#category-${category.id}-count`), `${category.completed} of ${category.rows.length} recorded`);
       for (const row of category.rows) {
         setText($(`#row-${row.id}-raw`), percent(row.raw));
-        const adjusted = $(`#row-${row.id}-adjusted`);
-        setText(adjusted, percent(row.adjusted));
-        if (adjusted && row.contribution !== null && row.contribution !== undefined && result.weights.valid) {
-          adjusted.insertAdjacentHTML("beforeend", `<small class="row-contribution" title="Recorded course contribution">${contribution(row.contribution)}</small>`);
+        setText($(`#row-${row.id}-adjusted`), percent(row.adjusted));
+        setText($(`#row-${row.id}-formula`), result.base === null ? "Set the grading base in Grading settings."
+          : `Base ${compact(result.base)} adjustment: base + (100 − base) × (points earned ÷ points possible).`);
+        const weighted = $(`#row-${row.id}-contribution`);
+        if (weighted) {
+          weighted.hidden = !result.weights.valid || row.contribution == null;
+          if (!weighted.hidden) setText(weighted, `Course contribution: ${contribution(row.contribution)}`);
         }
         $(`#row-${row.id}-status`).innerHTML = statusMarkup(row, result.target);
         inputError(`actual-${row.id}-earned`, row.errors.earned);
@@ -313,7 +307,7 @@
     const categories = model.activeCategories(subject);
     return `<div class="settings-layout">
       <section class="panel">
-        <header class="panel-heading"><h2>Grading settings</h2><p>These settings apply to ${esc(subject.name)}.</p></header>
+        <header class="panel-heading"><h1 class="view-title" tabindex="-1">Grading settings</h1><p>These settings apply to ${esc(subject.name)}.</p></header>
         <div class="panel-body settings-group">
           <div class="form-grid">
             ${numeric({ id: "setting-base", label: "Grading base (%)", value: subject.base, group: "setting", key: "base" })}
@@ -426,7 +420,7 @@
   function renderSimulation(subject) {
     return `<div class="ledger-layout planning-layout">
       <div class="scores-column">
-        <section class="panel"><header class="panel-heading"><h2>What-if simulator</h2>
+        <section class="panel"><header class="panel-heading"><h1 class="view-title" tabindex="-1">Try different scores</h1>
           <p>Try expected scores. Blank fields use any recorded values.</p></header>
           <div class="trial-groups">${trialGroups(subject) || '<p class="panel-body" id="tutorial-what-if-empty">Add assessments in the score worksheet to run a simulation.</p>'}</div>
           <div class="panel-body planning-controls">${zeroControl(subject)}
@@ -476,7 +470,7 @@
     return `<div class="ledger-layout planning-layout">
       <div class="scores-column">
         <section class="panel">
-          <header class="panel-heading"><h2>What Score Do I Need to Pass?</h2>
+          <header class="panel-heading"><h1 class="view-title" tabindex="-1">Find the score I need on the final</h1>
             <p>Set the final exam total and provide expected scores for any remaining assessments.</p></header>
           <div class="panel-body settings-group">
             <div class="form-grid">
@@ -554,17 +548,17 @@
     </section>`;
   }
 
-  function refresh(isEditing = false) {
+  function refresh(isEditing = false, editingRowId) {
     const subject = current();
     const config = calculations(subject);
     const recorded = calculator.evaluate(config);
-    const base = recorded.base === null ? "Set grading base" : `Base ${compact(recorded.base)}`;
-    const target = recorded.target === null ? "Set passing target" : `${compact(recorded.target)}% passing target`;
-    setText($("#subject-facts"), `${base} · ${target}`);
     if (view === "scores") {
       writeScores(recorded, subject);
-      if (isEditing) announce(recorded.current === null ? "No recorded course grade yet."
-        : `Current recorded grade ${percent(recorded.current)}.`, 420);
+      if (isEditing) {
+        const editedRow = recorded.categories.flatMap(category => category.rows).find(row => row.id === editingRowId);
+        if (editedRow?.adjusted != null) announce(`Grade for this assessment ${percent(editedRow.adjusted)}.`, 420);
+        else if (editedRow) announce("");
+      }
     }
     if (view === "settings") writeSettings(recorded, subject);
     if (view !== "simulation" && view !== "predictor") return;
@@ -597,12 +591,18 @@
     }
   }
 
+  function tutorialTarget(step) {
+    return $(step.target) ?? (step.fallback ? $(step.fallback) : null) ?? $("#worksheet-title");
+  }
+
   function renderTutorialStep() {
     const step = tutorialSteps[tutorialStepIndex];
     if (view !== step.view) {
       view = step.view;
       render();
     }
+    const category = tutorialTarget(step)?.closest(".score-category");
+    if (category) category.open = true;
     setText($("#tutorial-progress"), `Step ${tutorialStepIndex + 1} of ${tutorialSteps.length}`);
     setText($("#tutorial-step-title"), step.title);
     $("#tutorial-step-copy").innerHTML = step.fallbackCopy && !$(step.target) ? step.fallbackCopy : step.copy;
@@ -614,7 +614,7 @@
   function layoutTutorial() {
     if (!tutorialDialog?.open) return;
     const step = tutorialSteps[tutorialStepIndex];
-    const element = $(step.target) ?? (step.fallback ? $(step.fallback) : null) ?? $("#worksheet-title");
+    const element = tutorialTarget(step);
     const target = element?.closest(".field") ?? element;
     const spotlight = $("#tutorial-spotlight");
     const card = $("#tutorial-card");
@@ -679,10 +679,8 @@
     tutorialDialog.close();
     document.body.style.removeProperty("--tutorial-scroll-room");
     $("#tutorial-spotlight").hidden = true;
-    if (view !== origin.view) {
-      view = origin.view;
-      render();
-    }
+    view = origin.view;
+    render();
     window.scrollTo(origin.scrollX, origin.scrollY);
     const launcher = origin.launcherId && document.getElementById(origin.launcherId);
     (launcher || $("#worksheet-title") || $("#main")).focus({ preventScroll: true });
@@ -710,8 +708,8 @@
 
   function render(focus = "") {
     const subject = current();
-    renderSidebar();
-    renderHeader(subject);
+    renderSubjectTools();
+    renderHeader();
     const views = { scores: renderScores, simulation: renderSimulation, predictor: renderPredictor, settings: renderSettings, compare: compareMarkup };
     $("#view").innerHTML = views[view](subject);
     if (view !== "compare") refresh();
@@ -720,10 +718,10 @@
 
   function navigate(next, focus = "") {
     view = next;
-    render(focus || (["scores", "simulation", "predictor"].includes(next) ? `#view-${next}` : "#workspace-header h1"));
+    render(focus || (["scores", "simulation", "predictor"].includes(next) ? `#view-${next}` : ".view-title"));
   }
 
-  function selectSubject(id, focus = "#workspace-header h1") {
+  function selectSubject(id, focus = "#worksheet-title") {
     if (!subjects.some(subject => subject.id === id)) return;
     activeId = id;
     navigate("scores", focus);
@@ -755,7 +753,7 @@
     $("#subject-dialog").close();
     if (editingSubject) {
       current().name = name;
-      render("#workspace-header h1");
+      render(".view-title");
     } else {
       const subject = model.subject(name);
       subjects.push(subject);
@@ -800,12 +798,18 @@
   }
 
   document.addEventListener("click", event => {
+    for (const options of document.querySelectorAll(".action-disclosure[open]")) {
+      if (!options.contains(event.target)) options.open = false;
+    }
     const control = event.target.closest("button[data-action]");
     if (!control) return;
     const subject = current();
     const { action, id, category: categoryId, row: rowId } = control.dataset;
     switch (action) {
-      case "start-tutorial": openTutorial(control); break;
+      case "start-tutorial":
+        $("#help-options").open = false;
+        openTutorial($("#help-toggle"));
+        break;
       case "skip-tutorial": closeTutorial(); break;
       case "tutorial-back": changeTutorialStep(-1); break;
       case "tutorial-next": changeTutorialStep(1); break;
@@ -813,8 +817,9 @@
       case "rename": showSubjectDialog(true); break;
       case "cancel-dialog": $("#subject-dialog").close(); break;
       case "select-subject": selectSubject(id); break;
-      case "view": navigate(control.dataset.view, control.id && control.dataset.view !== "compare" ? `#${control.id}` : ""); break;
+      case "view": navigate(control.dataset.view, control.id.startsWith("view-") ? `#${control.id}` : ""); break;
       case "sample": {
+        $("#help-options").open = false;
         const existing = subjects.find(item => item.sample);
         const sample = existing ?? model.subject("Calculus 1", true);
         if (!existing) subjects.push(sample);
@@ -860,6 +865,20 @@
     }
   });
 
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    const options = event.target.closest(".action-disclosure[open]");
+    if (!options) return;
+    options.open = false;
+    $("summary", options).focus();
+  });
+
+  document.addEventListener("toggle", event => {
+    const detail = event.target;
+    const key = detail.dataset?.scoreDisclosure;
+    if (key && detail.isConnected && !tutorialOrigin) scoreDisclosures.set(key, detail.open);
+  }, true);
+
   document.addEventListener("input", event => {
     const control = event.target;
     const { group, key, row: rowId, category: categoryId, index } = control.dataset;
@@ -879,8 +898,9 @@
         row.name = value;
         const name = nameOf(row, "Untitled assessment");
         setText($(`label[for="name-${rowId}"]`), `Assessment name for ${name}`);
-        setText($(`label[for="actual-${rowId}-earned"]`), `Earned points for ${name}`);
-        setText($(`label[for="actual-${rowId}-total"]`), `Possible points for ${name}`);
+        $(`#actual-${rowId}-earned`).setAttribute("aria-label", `Points earned for ${name}`);
+        $(`#actual-${rowId}-total`).setAttribute("aria-label", `Points possible for ${name}`);
+        setText($(`#grade-details-name-${rowId}`), name);
         const remove = $(`[data-action="remove-row"][data-row="${rowId}"]`);
         remove.setAttribute("aria-label", `Remove ${name}`);
         remove.title = `Remove ${name}`;
@@ -896,7 +916,7 @@
       }
       default: return;
     }
-    refresh(true);
+    refresh(true, rowId);
   });
 
   document.addEventListener("change", event => {
@@ -926,12 +946,6 @@
   });
 
   render();
-  document.dispatchEvent(new Event("gradetrack:ready"));
-
-  const welcome = $("#welcome");
-  if (welcome?.open) {
-    welcome.addEventListener("close", () => openTutorial(), { once: true });
-  } else {
-    openTutorial();
-  }
+  $("#help-options").hidden = false;
+  $("#tutorial-launch").hidden = !canShowTutorial;
 })();
