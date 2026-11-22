@@ -94,23 +94,26 @@
     </main>
   </div>
   <dialog class="tutorial-dialog" id="tutorial-dialog" aria-labelledby="tutorial-title">
-    <header class="tutorial-header">
-      <h2 id="tutorial-title">How to use GradeTrack</h2>
-      <p id="tutorial-progress"></p>
-    </header>
-    <div class="tutorial-step">
-      <h3 id="tutorial-step-title" tabindex="-1" autofocus aria-describedby="tutorial-progress tutorial-step-copy"></h3>
-      <p id="tutorial-step-copy"></p>
-    </div>
-    <div class="tutorial-dialog-actions">
-      <button class="button text-button tutorial-skip" type="button" data-action="skip-tutorial"
-        aria-labelledby="tutorial-skip-label" aria-describedby="tutorial-skip-caption">
-        <span id="tutorial-skip-label">Skip tutorial</span>
-        <small id="tutorial-skip-caption">I know ball</small>
-      </button>
-      <div class="tutorial-step-actions">
-        <button class="button" type="button" id="tutorial-back" data-action="tutorial-back">Back</button>
-        <button class="button primary" type="button" id="tutorial-next" data-action="tutorial-next">Next</button>
+    <div class="tutorial-spotlight" id="tutorial-spotlight" aria-hidden="true" hidden></div>
+    <div class="tutorial-card" id="tutorial-card">
+      <header class="tutorial-header">
+        <h2 id="tutorial-title">How to use GradeTrack</h2>
+        <p id="tutorial-progress"></p>
+      </header>
+      <div class="tutorial-step">
+        <h3 id="tutorial-step-title" tabindex="-1" autofocus aria-describedby="tutorial-progress tutorial-step-copy"></h3>
+        <p id="tutorial-step-copy"></p>
+      </div>
+      <div class="tutorial-dialog-actions">
+        <button class="button text-button tutorial-skip" type="button" data-action="skip-tutorial"
+          aria-labelledby="tutorial-skip-label" aria-describedby="tutorial-skip-caption">
+          <span id="tutorial-skip-label">Skip tutorial</span>
+          <small id="tutorial-skip-caption">I know ball</small>
+        </button>
+        <div class="tutorial-step-actions">
+          <button class="button" type="button" id="tutorial-back" data-action="tutorial-back">Back</button>
+          <button class="button primary" type="button" id="tutorial-next" data-action="tutorial-next">Next</button>
+        </div>
       </div>
     </div>
   </dialog>

@@ -47,23 +47,47 @@
   const tutorialSteps = [
     {
       title: "Set up a subject",
-      copy: "Select the <strong>Add subject</strong> button next to My subjects. In <strong>Grading settings</strong>, match the passing threshold and category weights from your syllabus. The weights should add up to 100%.",
+      view: "scores",
+      target: '[data-action="new-subject"]',
+      copy: "The <strong>Add subject</strong> button next to My subjects creates a worksheet for another class. Give each subject its own name so you can switch between them.",
+    },
+    {
+      title: "Configure grading",
+      view: "settings",
+      target: "#setting-target",
+      copy: "In <strong>Grading settings</strong>, enter the passing threshold from your syllabus. Set the weights under <strong>Assessment categories</strong> below so they add up to 100%.",
     },
     {
       title: "Enter a score",
+      view: "scores",
+      target: ".score-table tbody tr",
+      fallback: '[data-action="add-row"]',
       copy: "In <strong>Scores</strong>, put the points you got in <strong>Earned</strong> and the maximum points in <strong>Possible</strong>. For example, 18 out of 25 is 72% raw and 76.20% with the default Base 15.",
+      fallbackCopy: "Use <strong>Add assessment</strong> in the worksheet to create a score row. If your subject has no categories, add one in <strong>Grading settings</strong> first.",
     },
     {
       title: "Read your results",
-      copy: "Check <strong>Recorded results</strong> for your current grade based on the work you entered. Leave unfinished assessments blank. Use <strong>Add assessment</strong> to add another score.",
+      view: "scores",
+      target: "#recorded-overview",
+      copy: "<strong>Recorded results</strong> shows your current grade based on the work you entered. Leave unfinished assessments blank.",
     },
     {
-      title: "Plan ahead",
-      copy: "Try expected scores in <strong>What-if</strong>. Your worksheet changes only if you select <strong>Apply to recorded scores</strong>. In <strong>Final exam target</strong>, enter the final’s total points and any remaining expected scores to see what you need.",
+      title: "Try a What-if score",
+      view: "simulation",
+      target: ".trial-row",
+      fallback: "#tutorial-what-if-empty",
+      copy: "Enter an estimate in the highlighted row to see how it could affect your grade. Your worksheet changes only if you select <strong>Apply to recorded scores</strong>.",
+      fallbackCopy: "Add an assessment in <strong>Scores</strong> first. Then return to <strong>What-if</strong> to try an expected score.",
+    },
+    {
+      title: "Find your final exam target",
+      view: "predictor",
+      target: "#predict-total",
+      copy: "Enter the <strong>Final exam total points</strong> and any remaining expected scores. GradeTrack shows the minimum score you need to reach your passing threshold.",
     },
   ];
   let tutorialStepIndex = 0;
-  let tutorialLauncher;
+  let tutorialOrigin;
   const current = () => subjects.find(subject => subject.id === activeId);
   const calculations = subject => ({ ...subject, categories: model.activeCategories(subject) });
 
@@ -117,7 +141,7 @@
       <button class="side-link sample-link" type="button" data-action="sample" aria-label="Load Sample Calculus 1 Scenario">${icon("book")}
         <span class="desktop-action">Load Sample Calculus 1 Scenario</span><span class="mobile-action" aria-hidden="true">Load sample</span>
       </button>
-      ${canShowTutorial ? `<button class="side-link" type="button" data-action="start-tutorial" aria-haspopup="dialog">
+      ${canShowTutorial ? `<button class="side-link" type="button" id="tutorial-launch" data-action="start-tutorial" aria-haspopup="dialog">
         ${icon("help")}How to use GradeTrack
       </button>` : ""}`;
   }
@@ -404,7 +428,7 @@
       <div class="scores-column">
         <section class="panel"><header class="panel-heading"><h2>What-if simulator</h2>
           <p>Try expected scores. Blank fields use any recorded values.</p></header>
-          <div class="trial-groups">${trialGroups(subject) || '<p class="panel-body">Add assessments in the score worksheet to run a simulation.</p>'}</div>
+          <div class="trial-groups">${trialGroups(subject) || '<p class="panel-body" id="tutorial-what-if-empty">Add assessments in the score worksheet to run a simulation.</p>'}</div>
           <div class="panel-body planning-controls">${zeroControl(subject)}
             <div class="button-group">${button("reset-trials", "Reset simulation")}${button("apply-trials", "Apply to recorded scores", { id: "apply-trials", className: "primary" })}</div>
           </div>
@@ -575,27 +599,94 @@
 
   function renderTutorialStep() {
     const step = tutorialSteps[tutorialStepIndex];
+    if (view !== step.view) {
+      view = step.view;
+      render();
+    }
     setText($("#tutorial-progress"), `Step ${tutorialStepIndex + 1} of ${tutorialSteps.length}`);
     setText($("#tutorial-step-title"), step.title);
-    $("#tutorial-step-copy").innerHTML = step.copy;
+    $("#tutorial-step-copy").innerHTML = step.fallbackCopy && !$(step.target) ? step.fallbackCopy : step.copy;
+    $(".tutorial-step", tutorialDialog).scrollTop = 0;
     $("#tutorial-back").disabled = tutorialStepIndex === 0;
     setText($("#tutorial-next"), tutorialStepIndex === tutorialSteps.length - 1 ? "Done" : "Next");
   }
 
+  function layoutTutorial() {
+    if (!tutorialDialog?.open) return;
+    const step = tutorialSteps[tutorialStepIndex];
+    const element = $(step.target) ?? (step.fallback ? $(step.fallback) : null) ?? $("#worksheet-title");
+    const target = element?.closest(".field") ?? element;
+    const spotlight = $("#tutorial-spotlight");
+    const card = $("#tutorial-card");
+    if (!target) {
+      spotlight.hidden = true;
+      tutorialDialog.dataset.placement = "bottom";
+      return;
+    }
+
+    const edge = 12;
+    const gap = 16;
+    const { clientWidth: width, clientHeight: height } = tutorialDialog;
+    let bounds = target.getBoundingClientRect();
+    const spaceLeft = bounds.left - gap - edge;
+    const spaceRight = width - bounds.right - gap - edge;
+    const sideSpace = Math.max(spaceLeft, spaceRight);
+    const side = width >= 960 && sideSpace >= 280;
+    tutorialDialog.dataset.placement = side ? "side" : "bottom";
+    if (side) {
+      const cardWidth = Math.min(384, sideSpace);
+      const cardLeft = spaceRight >= spaceLeft ? bounds.right + gap : bounds.left - gap - cardWidth;
+      card.style.setProperty("--tutorial-card-width", `${cardWidth}px`);
+      card.style.setProperty("--tutorial-card-left", `${cardLeft}px`);
+    }
+
+    const limit = side ? height - edge : Math.max(edge, card.offsetTop - gap);
+    document.body.style.setProperty("--tutorial-scroll-room", side ? "0px" : `${height - limit}px`);
+    if (bounds.top < edge || bounds.bottom > limit) {
+      const top = bounds.height > limit - edge ? edge : (edge + limit - bounds.height) / 2;
+      window.scrollBy(0, bounds.top - top);
+      bounds = target.getBoundingClientRect();
+    }
+    if (side) {
+      const top = Math.max(edge, Math.min(bounds.top, height - edge - card.offsetHeight));
+      card.style.setProperty("--tutorial-card-top", `${top}px`);
+    }
+
+    const left = Math.max(4, bounds.left - 4);
+    const top = Math.max(4, bounds.top - 4);
+    const right = Math.min(width - 4, bounds.right + 4);
+    const bottom = Math.min(limit + 4, bounds.bottom + 4);
+    spotlight.hidden = left >= right || top >= bottom;
+    if (!spotlight.hidden) {
+      Object.assign(spotlight.style, {
+        left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`,
+      });
+    }
+  }
+
   function openTutorial(launcher) {
     if (!canShowTutorial || tutorialDialog.open) return;
-    tutorialLauncher = launcher;
+    tutorialOrigin = { view, scrollX: window.scrollX, scrollY: window.scrollY, launcherId: launcher?.id };
     tutorialStepIndex = 0;
     renderTutorialStep();
     tutorialDialog.showModal();
+    layoutTutorial();
     $("#tutorial-step-title").focus({ preventScroll: true });
   }
 
   function closeTutorial() {
+    const origin = tutorialOrigin;
     tutorialDialog.close();
-    const focusTarget = tutorialLauncher?.isConnected ? tutorialLauncher : $("#worksheet-title") ?? $("#main");
-    focusTarget?.focus({ preventScroll: true });
-    tutorialLauncher = null;
+    document.body.style.removeProperty("--tutorial-scroll-room");
+    $("#tutorial-spotlight").hidden = true;
+    if (view !== origin.view) {
+      view = origin.view;
+      render();
+    }
+    window.scrollTo(origin.scrollX, origin.scrollY);
+    const launcher = origin.launcherId && document.getElementById(origin.launcherId);
+    (launcher || $("#worksheet-title") || $("#main")).focus({ preventScroll: true });
+    tutorialOrigin = null;
   }
 
   function changeTutorialStep(offset) {
@@ -607,13 +698,15 @@
     }
     tutorialStepIndex = next;
     renderTutorialStep();
-    $("#tutorial-step-title").focus();
+    layoutTutorial();
+    $("#tutorial-step-title").focus({ preventScroll: true });
   }
 
   tutorialDialog?.addEventListener("cancel", event => {
     event.preventDefault();
     closeTutorial();
   });
+  window.addEventListener("resize", layoutTutorial);
 
   function render(focus = "") {
     const subject = current();
