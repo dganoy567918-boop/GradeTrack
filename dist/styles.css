@@ -158,6 +158,7 @@ details > summary { cursor: pointer; }
 .score-entry { grid-area: entry; display: grid; gap: .8rem; min-width: 0; }
 .score-extra { display: grid; gap: .65rem; }
 .score-intro { grid-area: intro; margin-bottom: .9rem; }
+.score-summary { grid-area: results; display: grid; gap: .7rem; min-width: 0; margin-bottom: .7rem; }
 .score-intro h1 { font-size: clamp(2.55rem, 5vw, 3.35rem); }
 .score-intro p { color: var(--muted); margin-top: .35rem; }
 .score-category > summary {
@@ -213,12 +214,20 @@ details > summary { cursor: pointer; }
 .direct-cap { color: var(--muted); align-self: center; }
 
 .recorded-overview {
-  grid-area: results; margin-bottom: .7rem;
   padding: 1rem 1.125rem .9rem; min-width: 0; border-radius: .375rem;
   color: var(--white); background: var(--maroon); border: 1px solid var(--maroon-dark);
 }
 .recorded-overview header h2 { font-size: 1.6rem; }
 .recorded-overview .grade-line { margin-top: .55rem; }
+.recorded-overview .reveal-launch {
+  background: var(--white); color: var(--maroon-dark); border-color: var(--white); margin-top: .8rem;
+}
+.recorded-overview .reveal-launch:hover { background: var(--rose); }
+.recorded-overview .reveal-launch:focus-visible { outline-color: var(--white); }
+.score-reveal-estimates { padding: .85rem 1rem; }
+.score-reveal-estimates h2 { font-size: 1.35rem; }
+.score-reveal-estimates .panel-note { margin-block: .4rem .75rem; }
+.score-estimate-fields { display: grid; gap: .65rem; }
 .grade-line, .projection-grade { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; }
 .grade-line > strong, .projection-grade > strong { font: 700 3.4rem/.99 var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
 .band { padding: .12rem .4rem; border-radius: .1875rem; color: var(--maroon-dark); background: #f5dce4; font-weight: 700; font-size: .875rem; }
@@ -311,21 +320,7 @@ dialog h2 { margin-bottom: .9rem; }
 dialog input { min-height: 2.75rem !important; }
 .dialog-actions { display: flex; justify-content: end; gap: .6rem; margin-top: 1rem; }
 
-.reveal-panel { max-width: 48rem; }
-.reveal-panel [hidden], .grade-reveal-dialog [hidden] { display: none; }
-.reveal-instructions { color: var(--muted); margin-bottom: .85rem; }
-.reveal-categories { list-style: none; margin: 0; padding: 0; }
-.reveal-category {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15rem); align-items: start;
-  gap: .45rem 1.25rem; padding: .85rem 0; border-bottom: 1px solid var(--rule);
-}
-.reveal-category:first-child { border-top: 1px solid var(--rule); }
-.reveal-category-info { min-width: 0; overflow-wrap: anywhere; }
-.reveal-category-info strong { margin-inline-end: .45rem; }
-.reveal-category-info p { color: var(--muted); font-size: .9375rem; margin-top: .3rem; }
-.reveal-controls { border-top: 1px solid var(--rule); }
-.reveal-controls p { margin-bottom: .7rem; color: var(--muted); }
-
+.grade-reveal-dialog [hidden] { display: none; }
 .grade-reveal-dialog { width: min(29rem, calc(100% - 2rem)); padding: 0; text-align: center; }
 .grade-reveal-header { padding: 1rem 1.2rem; background: var(--maroon); color: var(--white); }
 .grade-reveal-header h2 { margin: 0; font-size: clamp(1.5rem, 5vw, 1.9rem); }
@@ -345,10 +340,6 @@ dialog input { min-height: 2.75rem !important; }
   border-top: 1px solid var(--rule);
 }
 .reveal-confetti { display: none; }
-
-@media (max-width: 36rem) {
-  .reveal-category { grid-template-columns: minmax(0, 1fr); }
-}
 
 @media (prefers-reduced-motion: no-preference) {
   .grade-reveal-result:not([hidden]) { animation: reveal-appear .35s ease-out both; }
@@ -570,7 +561,7 @@ body:has(.tutorial-dialog[open])::after {
     grid-template-areas: "intro" "results" "entry" "breakdown";
     grid-template-rows: none; row-gap: .8rem;
   }
-  .score-intro, .recorded-overview { margin-bottom: 0; }
+  .score-intro, .score-summary { margin-bottom: 0; }
 }
 
 @media (max-width: 46rem) {
