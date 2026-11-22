@@ -34,7 +34,11 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; min-width: 0; background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.45; }
+body {
+  display: flex; flex-direction: column; margin: 0; min-width: 0; min-height: 100vh; min-height: 100dvh;
+  background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.45;
+}
+#main { flex: 1 0 auto; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .55; }
@@ -65,6 +69,10 @@ svg { width: 1.125rem; height: 1.125rem; flex: none; }
 .brand { display: flex; align-items: center; gap: .625rem; font: 700 1.8rem/1 var(--display); }
 .brand img { display: block; }
 .workspace { padding-block: 1.1rem 3rem; }
+.site-footer {
+  padding: .9rem .875rem 1rem; border-top: 1px solid var(--rule);
+  background: var(--white); color: var(--muted); text-align: center; font-size: .875rem;
+}
 
 .subject-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem .7rem; }
 .subject-picker { width: min(100%, 17rem); }
@@ -303,7 +311,7 @@ dialog input { min-height: 2.75rem !important; }
 
 body:has(.welcome[open], .tutorial-dialog[open]) { overflow: hidden; }
 body:has(.tutorial-dialog[open])::after {
-  content: ""; display: block; height: var(--tutorial-scroll-room, 0px);
+  content: ""; display: block; flex: none; height: var(--tutorial-scroll-room, 0px);
 }
 
 .welcome {
@@ -325,6 +333,7 @@ body:has(.tutorial-dialog[open])::after {
 #welcome-tutorial:hover { background: var(--maroon-dark); }
 .welcome .button:focus-visible { outline-color: #f8dee5; }
 .welcome .welcome-note { margin: .85rem auto 0; font-size: .875rem; }
+.welcome .welcome-credit { margin: 1.25rem auto 0; font-size: .875rem; font-weight: 600; }
 .startup-status { padding: 1rem 1.25rem; }
 
 @media (prefers-reduced-motion: no-preference) {
