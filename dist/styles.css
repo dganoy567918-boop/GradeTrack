@@ -324,34 +324,43 @@ body:has(.tutorial-dialog[open])::after {
   padding-bottom: max(clamp(1rem, 5vw, 3rem), env(safe-area-inset-bottom));
   padding-left: max(clamp(1rem, 5vw, 3rem), env(safe-area-inset-left));
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
-  background: radial-gradient(ellipse at 50% 42%, var(--maroon), var(--maroon-dark) 88%);
+  background: radial-gradient(ellipse at 50% 44%, #64172c, var(--maroon-dark) 82%) var(--maroon-dark);
   color: var(--white); text-align: center;
   opacity: 0; pointer-events: none;
 }
 .welcome[open] { display: flex; opacity: 1; pointer-events: auto; }
 .welcome::backdrop { background: transparent; }
-.welcome-art { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.welcome-layout {
+  display: grid;
+  grid-template: "graph content triangle" 1fr "formula content circle" 1fr
+    / minmax(0, 1fr) minmax(0, 35rem) minmax(0, 1fr);
+  align-items: center; gap: clamp(1rem, 5vh, 3.25rem) clamp(1rem, 3vw, 3rem);
+  width: min(100%, 78rem); margin: auto;
+}
 .welcome-sketch {
-  position: absolute; width: clamp(9rem, 23vw, 23rem); height: auto;
-  color: var(--welcome-chalk); opacity: .52;
+  width: min(100%, 17rem); height: auto;
+  color: var(--welcome-chalk); opacity: .6; pointer-events: none;
 }
-.welcome-graph { --draw-delay: .25s; top: max(6%, env(safe-area-inset-top)); left: 5%; }
-.welcome-triangle { --draw-delay: .48s; top: max(8%, env(safe-area-inset-top)); right: 4%; }
-.welcome-formula { --draw-delay: .72s; bottom: max(10%, env(safe-area-inset-bottom)); left: 8%; }
-.welcome-circle { --draw-delay: .92s; bottom: max(6%, env(safe-area-inset-bottom)); right: 4%; }
+.welcome-graph { grid-area: graph; justify-self: end; }
+.welcome-triangle { grid-area: triangle; justify-self: start; }
+.welcome-formula { grid-area: formula; justify-self: end; }
+.welcome-circle { grid-area: circle; justify-self: start; }
 .welcome-chalk, .welcome-guide {
-  fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round;
+  fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round;
 }
-.welcome-guide { color: var(--welcome-chalk-soft); stroke-width: .9; stroke-dasharray: 3 4; }
+.welcome-guide {
+  color: var(--welcome-chalk-soft); stroke-width: .8; stroke-dasharray: 2 3;
+  vector-effect: non-scaling-stroke;
+}
 .welcome-sketch text { fill: currentColor; font: italic 16px Georgia, serif; }
-.welcome-sketch .welcome-equation { font-size: 27px; }
+.welcome-sketch .welcome-equation { font-size: 26px; }
 
-.welcome-content { position: relative; flex: none; width: min(100%, 40rem); margin: auto; }
-.welcome-logo { display: block; width: clamp(3rem, 7vw, 4rem); height: auto; margin: 0 auto 1.05rem; }
-.welcome h1 { font-size: clamp(2.55rem, 8.6vw, 5.25rem); }
+.welcome-content { grid-area: content; min-width: 0; }
+.welcome-logo { display: block; width: clamp(3rem, 7vw, 3.65rem); height: auto; margin: 0 auto 1rem; }
+.welcome h1 { font-size: clamp(2.4rem, 5.5vw, 3.75rem); line-height: 1.04; }
 .welcome p {
-  max-width: 38ch; margin: .85rem auto 1.55rem;
-  color: var(--welcome-chalk); font-size: clamp(1rem, 3.5vw, 1.125rem);
+  max-width: 38ch; margin: .75rem auto 1.4rem;
+  color: var(--welcome-chalk); font-size: clamp(1rem, 2.4vw, 1.125rem);
 }
 .welcome-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
 .welcome .button { min-height: 2.75rem; padding-inline: 1rem; border-color: transparent; color: var(--maroon-dark); }
@@ -359,70 +368,79 @@ body:has(.tutorial-dialog[open])::after {
 #welcome-tutorial:hover { background: var(--maroon-dark); }
 .welcome .button:focus-visible { outline-color: #f8dee5; }
 .welcome .welcome-note { margin: .85rem auto 0; font-size: .875rem; }
-.welcome .welcome-credit { margin: 1.25rem auto 0; font-size: .875rem; font-weight: 600; }
-.welcome-skip {
-  visibility: hidden; min-height: 2.75rem; margin-top: .25rem; padding: .25rem .6rem;
-  border: 0; border-radius: .375rem; background: transparent; color: var(--welcome-chalk);
-  font-size: .875rem; text-decoration: underline; text-underline-offset: .2em;
+.welcome .welcome-credit {
+  margin: 1.25rem auto 0; color: var(--welcome-chalk-soft); font-size: .875rem; font-weight: 600;
 }
-.welcome-skip:focus-visible { outline-color: var(--welcome-chalk); }
 .startup-status { padding: 1rem 1.25rem; }
 
-@media (max-width: 44rem) {
-  .welcome-sketch { width: clamp(8.25rem, 36vw, 13rem); opacity: .45; }
-  .welcome-graph { top: max(4%, env(safe-area-inset-top)); left: 5%; }
-  .welcome-triangle {
-    inset: auto 4% max(4%, env(safe-area-inset-bottom)) auto;
+@media (max-width: 64rem) {
+  .welcome-layout {
+    grid-template: "graph triangle" "content content" "formula circle" / minmax(0, 1fr) minmax(0, 1fr);
+    width: min(100%, 38rem);
   }
-  .welcome-formula, .welcome-circle { display: none; }
+  .welcome-sketch { width: min(100%, 13rem); justify-self: center; }
 }
 
-@media (max-width: 44rem) and (max-height: 38rem) {
-  .welcome-sketch { display: none; }
+@media (max-width: 45rem) {
+  .welcome-layout {
+    grid-template: "graph formula" "content content" "triangle triangle" / minmax(0, 1fr) minmax(0, 1fr);
+    width: min(100%, 27rem); gap: clamp(.65rem, 3.6vh, 1.75rem) .25rem;
+  }
+  .welcome-sketch { width: min(100%, 11rem); }
+  .welcome-chalk { stroke-width: 1.6; }
+  .welcome-triangle { justify-self: end; margin-inline-end: 6%; }
+  .welcome-circle { display: none; }
+  .welcome h1 { max-width: 14ch; margin-inline: auto; font-size: clamp(2.4rem, 8.6vw, 3.25rem); }
+}
+
+@media (max-width: 45rem) and (max-height: 38rem) {
+  .welcome-layout { grid-template-areas: "graph formula" "content content"; }
+  .welcome-triangle { display: none; }
+}
+
+@media (min-width: 45.01rem) and (max-width: 64rem) and (max-height: 33rem) {
+  .welcome {
+    padding-top: max(1rem, env(safe-area-inset-top));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  .welcome-layout {
+    grid-template: "graph content formula" / minmax(0, 1fr) minmax(0, 26rem) minmax(0, 1fr);
+    width: min(100%, 57rem);
+  }
+  .welcome-triangle, .welcome-circle { display: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .welcome { transition: opacity 160ms ease-out, display 160ms allow-discrete, overlay 160ms allow-discrete; }
-  .welcome.is-animating .welcome-skip, .welcome-skip:focus { visibility: visible; }
-  .welcome.is-animating .welcome-art { animation: welcome-canvas 4s linear both; }
   .welcome.is-animating .welcome-chalk {
     stroke-dasharray: 1 1;
-    animation: welcome-draw 1.1s var(--draw-delay) ease-in-out both;
+    animation: welcome-draw var(--draw-duration, .38s) var(--draw-delay) ease-in-out both;
   }
-  .welcome.is-animating .welcome-trace { animation-delay: calc(var(--draw-delay) + .28s); }
-  .welcome.is-animating :is(.welcome-guide, .welcome-sketch text) {
-    animation: welcome-ink .55s calc(var(--draw-delay) + .68s) ease-out both;
-  }
-  .welcome.is-animating .welcome-drift {
-    animation: welcome-settle 1.65s 2.35s ease-in-out both;
-  }
+  .welcome.is-animating .welcome-ink { animation: welcome-ink .36s var(--ink-delay, .12s) ease-out both; }
   .welcome.is-animating .welcome-logo {
-    --welcome-intro-opacity: .3;
-    animation: welcome-identity .85s .55s ease-out both;
+    --welcome-intro-opacity: .63; --welcome-intro-offset: .24rem;
+    animation: welcome-identity .65s 1.42s ease-out both;
   }
-  .welcome.is-animating h1 { animation: welcome-identity .85s .76s ease-out both; }
-  .welcome.is-animating #welcome-description { animation: welcome-identity .65s 1s ease-out both; }
+  .welcome.is-animating #welcome-title {
+    --welcome-intro-offset: .16rem;
+    animation: welcome-identity .66s 1.67s ease-out both;
+  }
+  .welcome.is-animating #welcome-description { animation: welcome-identity .55s 2.22s ease-out both; }
+  .welcome.is-animating .welcome-note { animation: welcome-identity .52s 2.63s ease-out both; }
+  .welcome.is-animating .welcome-credit { animation: welcome-identity .64s 3.36s ease-out both; }
 
-  @keyframes welcome-canvas {
-    0% { opacity: 0; }
-    49% { opacity: .97; }
-    100% { opacity: 1; }
-  }
   @keyframes welcome-draw {
-    from { stroke-dashoffset: 1; }
-    to { stroke-dashoffset: 0; }
+    from { opacity: 0; stroke-dashoffset: 1; }
+    2% { opacity: 1; }
+    to { opacity: 1; stroke-dashoffset: 0; }
   }
   @keyframes welcome-ink {
     from { opacity: 0; }
     to { opacity: 1; }
   }
   @keyframes welcome-identity {
-    from { opacity: var(--welcome-intro-opacity, .85); transform: translateY(.3rem); }
+    from { opacity: var(--welcome-intro-opacity, .85); transform: translateY(var(--welcome-intro-offset, 0)); }
     to { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes welcome-settle {
-    0%, 100% { transform: translateY(0); }
-    42% { transform: translateY(-2.5px); }
   }
 }
 

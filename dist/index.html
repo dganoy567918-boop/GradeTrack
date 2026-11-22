@@ -15,53 +15,55 @@
 </head>
 <body>
   <dialog class="welcome" id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-description">
-    <div class="welcome-art" aria-hidden="true">
-      <svg class="welcome-sketch welcome-graph" viewBox="0 0 270 150" focusable="false">
-        <g class="welcome-drift">
-          <path class="welcome-chalk" pathLength="1" d="M29 101H245m-108 31V17m-4 6 4-6 4 6m98 74 6 4-6 4"/>
-          <path class="welcome-guide" d="M58 97v8m39-8v8m79-8v8m39-8v8m-82-34h8m-8-30h8M191 101V67h-54"/>
-          <path class="welcome-chalk welcome-trace" pathLength="1" d="M55 23Q137 179 219 23"/>
-          <text x="250" y="105">x</text>
-          <text x="146" y="22">y</text>
-          <text x="158" y="133">f(x) = x²</text>
+    <div class="welcome-layout">
+      <svg class="welcome-sketch welcome-graph" viewBox="0 0 240 144" aria-hidden="true" focusable="false">
+        <path class="welcome-guide welcome-ink" d="M132 100V80h-20m-40 18v4m20-4v4m40-4v4m20-4v4m-42-22h4m-4-20h4m-4-20h4"/>
+        <path class="welcome-chalk" pathLength="1" style="--draw-delay: .34s; --draw-duration: .54s"
+          d="M36 100H183m-5-4 5 4-5 4M112 119V16m-4 5 4-5 4 5"/>
+        <path class="welcome-chalk" pathLength="1" style="--draw-delay: .88s; --draw-duration: .75s"
+          d="M72 20Q112 180 152 20"/>
+        <g class="welcome-ink" style="--ink-delay: 1.63s">
+          <text x="189" y="104">x</text>
+          <text x="119" y="20">y</text>
+          <text x="122" y="128">f(x) = x²</text>
         </g>
       </svg>
-      <svg class="welcome-sketch welcome-triangle" viewBox="0 0 244 156" focusable="false">
-        <path class="welcome-guide" d="M15 119h194m-29 14V15m-87 104 87-39"/>
-        <path class="welcome-chalk" pathLength="1" d="M34 112 180 30v82Z"/>
-        <path class="welcome-chalk welcome-trace" pathLength="1" d="M166 112V98h14M56 100q5 5 6 12"/>
-        <text x="85" y="70">c</text>
-        <text x="189" y="77">a</text>
-        <text x="103" y="106">b</text>
-        <text x="65" y="146">a² + b² = c²</text>
-      </svg>
-      <svg class="welcome-sketch welcome-formula" viewBox="0 0 260 100" focusable="false">
-        <text class="welcome-equation" x="35" y="51">G = ∑ wᵢgᵢ</text>
-        <path class="welcome-chalk" pathLength="1" d="M32 63q76-3 154-1m-144 7q52-2 104-1"/>
-        <text x="100" y="91">∑ wᵢ = 1</text>
-      </svg>
-      <svg class="welcome-sketch welcome-circle" viewBox="0 0 226 169" focusable="false">
-        <g class="welcome-drift">
-          <path class="welcome-guide" d="M27 78h155m-83 71V11"/>
-          <circle class="welcome-chalk" pathLength="1" cx="99" cy="78" r="51"/>
-          <path class="welcome-chalk welcome-trace" pathLength="1" d="M99 78 139 46v32H99m16-12a20 20 0 0 1 4 12"/>
-          <text x="112" y="61">r</text>
-          <text x="124" y="75">θ</text>
-          <text x="131" y="143">x² + y² = r²</text>
+      <svg class="welcome-sketch welcome-triangle" viewBox="0 0 240 144" aria-hidden="true" focusable="false">
+        <path class="welcome-guide welcome-ink" style="--ink-delay: .21s" d="M20 105h182m-27 8V15"/>
+        <path class="welcome-chalk" pathLength="1" style="--draw-delay: .57s" d="M31 105H175"/>
+        <path class="welcome-chalk" pathLength="1" style="--draw-delay: .95s" d="M175 105V25"/>
+        <path class="welcome-chalk" pathLength="1" style="--draw-delay: 1.33s" d="M175 25 31 105"/>
+        <path class="welcome-chalk" pathLength="1" style="--draw-delay: 1.73s; --draw-duration: .26s" d="M163 105V93h12"/>
+        <g class="welcome-ink" style="--ink-delay: 2s">
+          <text x="91" y="62">c</text>
+          <text x="183" y="73">a</text>
+          <text x="102" y="98">b</text>
         </g>
+        <text class="welcome-ink" style="--ink-delay: 2.28s" x="103" y="131" text-anchor="middle">a² + b² = c²</text>
       </svg>
-    </div>
-    <div class="welcome-content">
-      <img class="welcome-logo" src="favicon.svg" width="64" height="64" alt="">
-      <h1 id="welcome-title">Welcome to GradeTrack</h1>
-      <p id="welcome-description">Enter your scores, see your grade, and find out what you need on the final.</p>
-      <div class="welcome-actions">
-        <button class="button" type="button" id="welcome-scores" autofocus>Go to scores</button>
-        <button class="button" type="button" id="welcome-tutorial">Start tutorial</button>
+      <svg class="welcome-sketch welcome-formula" viewBox="0 0 240 144" aria-hidden="true" focusable="false">
+        <path class="welcome-guide welcome-ink" style="--ink-delay: .34s" d="M43 47h-8v53h8"/>
+        <text class="welcome-equation welcome-ink" style="--ink-delay: 1.69s" x="52" y="69">G = ∑ wᵢgᵢ</text>
+        <text class="welcome-ink" style="--ink-delay: 2.07s" x="52" y="94">∑ wᵢ = 1</text>
+      </svg>
+      <svg class="welcome-sketch welcome-circle" viewBox="0 0 240 144" aria-hidden="true" focusable="false">
+        <circle class="welcome-chalk" pathLength="1" style="--draw-delay: .78s; --draw-duration: .82s" cx="105" cy="66" r="46"/>
+        <path class="welcome-guide welcome-ink" style="--ink-delay: 1.6s" d="M41 66h131m-67 58V8m37 31v27"/>
+        <path class="welcome-chalk" pathLength="1" style="--draw-delay: 1.6s" d="M105 66 141.8 38.4M120.2 54.6A19 19 0 0 1 124 66"/>
+        <text class="welcome-ink" style="--ink-delay: 2s" x="119" y="49">r</text>
+        <text class="welcome-ink" style="--ink-delay: 2.26s" x="116" y="133" text-anchor="middle">x² + y² = r²</text>
+      </svg>
+      <div class="welcome-content">
+        <img class="welcome-logo" src="favicon.svg" width="64" height="64" alt="">
+        <h1 id="welcome-title">Welcome to GradeTrack</h1>
+        <p id="welcome-description">Enter your scores, see your grade, and find out what you need on the final.</p>
+        <div class="welcome-actions">
+          <button class="button" type="button" id="welcome-scores" autofocus>Go to scores</button>
+          <button class="button" type="button" id="welcome-tutorial">Start tutorial</button>
+        </div>
+        <p class="welcome-note">You can also open the tutorial from Help.</p>
+        <p class="welcome-credit">Developed by Derick Jay Ganoy</p>
       </div>
-      <p class="welcome-note">You can also open the tutorial from Help.</p>
-      <p class="welcome-credit">Developed by Derick Jay Ganoy</p>
-      <button class="welcome-skip" type="button" id="welcome-skip">Skip animation</button>
     </div>
   </dialog>
   <script>
@@ -70,7 +72,6 @@
       if (typeof welcome.showModal !== "function") return;
 
       const scores = document.getElementById("welcome-scores");
-      const skip = document.getElementById("welcome-skip");
       let ready = false;
 
       function finishWelcome(destination) {
@@ -93,20 +94,15 @@
         finishWelcome("scores");
       });
 
-      const art = welcome.querySelector(".welcome-art");
-      function settleAnimation(event) {
-        if (event.target === art && event.animationName === "welcome-canvas") {
-          welcome.classList.remove("is-animating");
-        }
-      }
-      art.addEventListener("animationend", settleAnimation);
-      art.addEventListener("animationcancel", settleAnimation);
-      skip.addEventListener("click", () => {
-        scores.focus({ preventScroll: true });
-        welcome.classList.remove("is-animating");
-      });
-
       if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        const credit = welcome.querySelector(".welcome-credit");
+        function settleAnimation() {
+          welcome.classList.remove("is-animating");
+          credit.removeEventListener("animationend", settleAnimation);
+          credit.removeEventListener("animationcancel", settleAnimation);
+        }
+        credit.addEventListener("animationend", settleAnimation);
+        credit.addEventListener("animationcancel", settleAnimation);
         welcome.classList.add("is-animating");
       }
       welcome.showModal();
