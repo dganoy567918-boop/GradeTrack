@@ -11,12 +11,12 @@
     const errors = {};
 
     if (!direct && !emptyValue(input.total) && (total === null || total <= 0)) {
-      errors.total = "Enter a total greater than 0.";
+      errors.total = "Total points must be greater than 0.";
     }
     if (!emptyValue(input.earned)) {
       if (earned === null || earned < 0) errors.earned = "Enter a score of 0 or more.";
-      else if (total !== null && total >= 0 && earned > total) errors.earned = "The score exceeds the maximum.";
-      if (!direct && emptyValue(input.total)) errors.total = "Enter the total possible points.";
+      else if (total !== null && total >= 0 && earned > total) errors.earned = "The score is higher than the total points.";
+      if (!direct && emptyValue(input.total)) errors.total = "Enter the total points for this assessment.";
     }
 
     const valid = !Object.keys(errors).length && earned !== null && total > 0;
@@ -147,14 +147,14 @@
     const total = number(options.total);
     const question = questionPlan(total, options);
     const errors = { ...question.errors };
-    if (!emptyValue(options.total) && (total === null || total <= 0)) errors.total = "Enter a total greater than 0.";
+    if (!emptyValue(options.total) && (total === null || total <= 0)) errors.total = "Total final exam points must be greater than 0.";
     const expected = emptyValue(options.expected) ? null : number(options.expected);
     if (!emptyValue(options.expected) && (expected === null || expected < 0 || (total > 0 && expected > total))) {
-      errors.expected = "Enter an expected score between 0 and the final total.";
+      errors.expected = "Enter an expected final exam score between 0 and the total final exam points.";
     }
     const pending = (reason, extra = {}) => ({ state: "pending", reason, errors, ...extra });
     if (!category || category.mode === "contribution") return pending("Choose a final assessment in Grading settings or from the list.");
-    if (total === null || total <= 0) return pending("Enter the final exam’s total possible points.");
+    if (total === null || total <= 0) return pending("Enter the total final exam points.");
 
     const at = earned => evaluate(subject, { ...trials, [options.rowId]: { earned, total } }, useZero);
     const low = at(0);

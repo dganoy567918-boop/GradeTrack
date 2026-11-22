@@ -46,7 +46,7 @@
       view: "scores",
       target: ".score-points",
       fallback: '[data-action="add-row"]',
-      copy: "Enter the points you got and the points possible. For 18 out of 25, enter 18 and 25. The <strong>Grade for this assessment</strong> is 76.20% with the default Base 15.",
+      copy: "For 18 out of 25, enter 18 as your score and 25 as the total. The <strong>Grade for this assessment</strong> is 76.20% with the default Base 15.",
       fallbackCopy: "Use the <strong>add button</strong> for your category to create a score row. If your subject has no categories, add one in <strong>Grading settings</strong> first.",
     },
     {
@@ -79,7 +79,7 @@
       title: "Find your final exam target",
       view: "predictor",
       target: "#predict-total",
-      copy: "Choose <strong>Find the score I need on the final</strong> under <strong>Plan ahead</strong>. Enter the final exam total points and your remaining expected scores to see what you need.",
+      copy: "Choose <strong>Find the score I need on the final</strong> under <strong>Plan ahead</strong>. Enter the <strong>Total final exam points</strong> and your remaining expected scores to see what you need.",
     },
   ];
   let tutorialStepIndex = 0;
@@ -165,16 +165,29 @@
     return name ? `Add assessment to ${name}` : "Add assessment";
   }
 
+  const assessmentLabels = {
+    exam: { score: "Exam score", total: "Total exam points" },
+    final: { score: "Final exam score", total: "Total final exam points" },
+    coursework: { score: "Coursework score", total: "Total coursework points" },
+    other: { score: "Score", total: "Total points" },
+  };
+
+  function assessmentScoreLabels(category) {
+    const coursework = category.kind === "other" && category.name.trim().toLowerCase() === "coursework";
+    return assessmentLabels[coursework ? "coursework" : category.kind] ?? assessmentLabels.other;
+  }
+
   function scoreCategory(category, initiallyOpen = false) {
     const title = nameOf(category, "Untitled category");
     const direct = category.mode === "contribution";
     const data = `data-category="${category.id}"`;
     const disclosure = `category-${category.id}`;
+    const labels = assessmentScoreLabels(category);
     const rows = category.rows.map(row => {
       const name = nameOf(row, "Untitled assessment");
       const scope = `data-row="${row.id}"`;
       if (direct) return `<div class="direct-field">
-        ${numeric({ id: `actual-${row.id}-earned`, label: "Weighted points earned", value: row.earned, group: "actual", key: "earned", data: scope, placeholder: "—" })}
+        ${numeric({ id: `actual-${row.id}-earned`, label: "Weighted points earned", context: name, value: row.earned, group: "actual", key: "earned", data: scope, placeholder: "—" })}
         <span class="direct-cap">out of ${esc(category.weight)} weighted points</span>
         <span id="row-${row.id}-status"></span>
       </div>`;
@@ -182,12 +195,12 @@
         <div class="score-row-heading">
           <label class="sr-only" for="name-${row.id}">Assessment name for ${esc(name)}</label>
           <input id="name-${row.id}" class="name-input" value="${esc(row.name)}" maxlength="80" placeholder="Assessment name"
-            data-group="row-name" ${scope} autocomplete="off">
+            data-group="row-name" ${scope} ${data} autocomplete="off">
           ${removeButton("remove-row", `Remove ${name}`, `${data} ${scope}`)}
         </div>
         <div class="score-points">
-          ${numeric({ id: `actual-${row.id}-earned`, label: "Points earned", context: name, value: row.earned, group: "actual", key: "earned", data: scope, placeholder: "—" })}
-          ${numeric({ id: `actual-${row.id}-total`, label: "Points possible", context: name, value: row.total, group: "actual", key: "total", data: scope, placeholder: "—" })}
+          ${numeric({ id: `actual-${row.id}-earned`, label: labels.score, context: name, value: row.earned, group: "actual", key: "earned", data: scope, placeholder: "—" })}
+          ${numeric({ id: `actual-${row.id}-total`, label: labels.total, context: name, value: row.total, group: "actual", key: "total", data: scope, placeholder: "—" })}
         </div>
         <div class="assessment-grade">
           <span>Grade for this assessment</span>
@@ -196,7 +209,7 @@
         <details class="row-grade-details" data-score-disclosure="grade-${row.id}"${scoreDisclosures.get(`grade-${row.id}`) ? " open" : ""}>
           <summary>Grade details<span class="sr-only"> for <span id="grade-details-name-${row.id}">${esc(name)}</span></span></summary>
           <div class="grade-details-content">
-            <div class="raw-grade"><span>Raw score</span> <strong id="row-${row.id}-raw"></strong></div>
+            <div class="raw-grade"><span>Raw percentage</span> <strong id="row-${row.id}-raw"></strong></div>
             <p id="row-${row.id}-formula"></p>
             <p id="row-${row.id}-contribution" hidden></p>
             <span id="row-${row.id}-status"></span>
@@ -217,7 +230,7 @@
     return `<div class="score-layout">
       <section class="score-start" aria-labelledby="worksheet-title">
         <header class="score-intro"><h1 id="worksheet-title" tabindex="-1">Enter scores</h1>
-          <p>For 18 out of 25, enter 18 and 25. Your grade updates as you type.</p>
+          <p>For 18 out of 25, enter 18 as your score and 25 as the total. The item count is the total when each item is worth 1 point.</p>
         </header>
         ${first ? scoreCategory(first, true) : '<p class="panel panel-body">Add a category in Grading settings to start entering scores.</p>'}
       </section>
@@ -248,7 +261,7 @@
     else if (available && !result.complete) note = `Based on ${compact(result.coverage)}% of course weight.`;
     else if (result.complete) note = result.target === null ? "All weighted assessments recorded."
       : grading.meets(grade, result.target) ? "Meets the passing target." : "Below the passing target.";
-    else if (result.categories.some(category => category.average !== null)) note = "Enter all possible points to assign course weight.";
+    else if (result.categories.some(category => category.average !== null)) note = "Enter the total points for each assessment to apply the course weights.";
     return `<header><h2>${label}</h2></header>
       <div class="grade-line"><strong>${percent(grade)}</strong>${bandMarkup(grade, subject)}</div>
       <p class="grade-note">${note}</p>
@@ -300,7 +313,7 @@
         setText($(`#row-${row.id}-raw`), percent(row.raw));
         setText($(`#row-${row.id}-adjusted`), percent(row.adjusted));
         setText($(`#row-${row.id}-formula`), result.base === null ? "Set the grading base in Grading settings."
-          : `Base ${compact(result.base)} adjustment: base + (100 − base) × (points earned ÷ points possible).`);
+          : `Grade = base + (100 − base) × (score ÷ total points). This subject uses Base ${compact(result.base)}.`);
         const weighted = $(`#row-${row.id}-contribution`);
         if (weighted) {
           weighted.hidden = !result.weights.valid || row.contribution == null;
@@ -323,7 +336,7 @@
             ${numeric({ id: "setting-base", label: "Grading base (%)", value: subject.base, group: "setting", key: "base" })}
             ${numeric({ id: "setting-target", label: "Passing threshold (%)", value: subject.target, group: "setting", key: "target" })}
           </div>
-          <p class="formula">Adjusted grade = Base + (100 − Base) × (Earned ÷ Possible)</p>
+          <p class="formula">Adjusted grade = Base + (100 − Base) × (Score ÷ Total points)</p>
         </div>
         <div class="panel-body settings-group">
           <div class="section-head"><div><h3>Assessment categories</h3><p>Weights must total 100%.</p></div>
@@ -404,6 +417,8 @@
       const direct = category.mode === "contribution";
       const rows = category.rows.filter(row => row.id !== omit);
       if (!rows.length) return "";
+      const labels = assessmentScoreLabels(category);
+      const expectedLabel = direct ? "Weighted points" : `Expected ${labels.score.toLowerCase()}`;
       return `<section class="trial-category">
         <header class="category-heading"><h3>${esc(nameOf(category, "Untitled category"))}</h3>
           <span class="weight-label">${grading.percentage(category.weight) === null ? "Weight needed" : `${esc(category.weight)}% weight`}</span></header>
@@ -413,9 +428,9 @@
           const recorded = row.earned !== "" ? `Recorded ${esc(row.earned)} / ${esc(direct ? category.weight : row.total || "—")}` : "Unrecorded";
           return `<div class="trial-row">
             <div class="trial-name"><strong>${esc(name)}</strong><span>${recorded}</span></div>
-            ${numeric({ id: `trial-${row.id}-earned`, label: direct ? "Weighted points" : "Expected earned", value: subject.trials[row.id]?.earned, group: "trial", key: "earned", data, placeholder: row.earned || "—" })}
+            ${numeric({ id: `trial-${row.id}-earned`, label: expectedLabel, context: name, value: subject.trials[row.id]?.earned, group: "trial", key: "earned", data, placeholder: row.earned || "—" })}
             ${direct ? `<span class="trial-limit">of ${esc(category.weight)} weighted points</span>`
-              : numeric({ id: `trial-${row.id}-total`, label: "Possible points", value: subject.trials[row.id]?.total, group: "trial", key: "total", data, placeholder: row.total || "—" })}
+              : numeric({ id: `trial-${row.id}-total`, label: labels.total, context: name, value: subject.trials[row.id]?.total, group: "trial", key: "total", data, placeholder: row.total || "—" })}
           </div>`;
         }).join("")}
       </section>`;
@@ -481,7 +496,7 @@
       <div class="scores-column">
         <section class="panel">
           <header class="panel-heading"><h1 class="view-title" tabindex="-1">Find the score I need on the final</h1>
-            <p>Set the final exam total and provide expected scores for any remaining assessments.</p></header>
+            <p>Enter the total final exam points and your expected scores for any remaining assessments.</p></header>
           <div class="panel-body settings-group">
             <div class="form-grid">
               <div class="field"><label for="predict-rowId">Final assessment</label>
@@ -490,11 +505,11 @@
                   ${selectable.map(({ row, category }) => `<option value="${row.id}"${selected(row.id === options.rowId)}>${esc(nameOf(row, "Untitled assessment"))} · ${esc(nameOf(category, "Untitled category"))}</option>`).join("")}
                 </select></div>
               ${numeric({ id: "setting-target", label: "Passing threshold (%)", value: subject.target, group: "setting", key: "target" })}
-              ${field("total", "Final exam total points")}
-              ${field("expected", "Expected final score (optional)")}
+              ${field("total", "Total final exam points")}
+              ${field("expected", "Expected final exam score (optional)")}
             </div>
             <label class="checkbox"><input type="checkbox" data-group="predict" data-key="uniform"${checked(options.uniform)}>
-              <span>Questions are uniformly weighted</span></label>
+              <span>Each question is worth the same number of points</span></label>
             ${options.uniform ? `<div class="form-grid uniform-fields">
               ${field("count", "Number of questions", { integer: true })}
               ${field("perQuestion", "Points per question (optional)")}
@@ -904,12 +919,14 @@
         subject.prediction[key] = value;
         break;
       case "row-name": {
-        const row = model.allRows(subject).find(item => item.id === rowId);
+        const category = subject.categories.find(item => item.id === categoryId);
+        const row = category.rows.find(item => item.id === rowId);
+        const labels = assessmentScoreLabels(category);
         row.name = value;
         const name = nameOf(row, "Untitled assessment");
         setText($(`label[for="name-${rowId}"]`), `Assessment name for ${name}`);
-        $(`#actual-${rowId}-earned`).setAttribute("aria-label", `Points earned for ${name}`);
-        $(`#actual-${rowId}-total`).setAttribute("aria-label", `Points possible for ${name}`);
+        $(`#actual-${rowId}-earned`).setAttribute("aria-label", `${labels.score} for ${name}`);
+        $(`#actual-${rowId}-total`).setAttribute("aria-label", `${labels.total} for ${name}`);
         setText($(`#grade-details-name-${rowId}`), name);
         const remove = $(`[data-action="remove-row"][data-row="${rowId}"]`);
         remove.setAttribute("aria-label", `Remove ${name}`);

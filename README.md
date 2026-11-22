@@ -4,13 +4,13 @@ GradeTrack is a multi-subject university grade calculator. It runs entirely in t
 
 ## Run locally
 
-Open [dist/index.html](dist/index.html) in a browser, or serve the `dist` folder with VS Code Live Server. The calculator includes its fonts and works offline. Start by entering **Points earned** and **Points possible** in **Scores**. **Help** offers the guided tutorial and a separate sample subject with six example exams.
+Open [dist/index.html](dist/index.html) in a browser, or serve the `dist` folder with VS Code Live Server. The calculator includes its fonts and works offline. In **Scores**, enter the score and total points for each assessment. For an exam score of 18 out of 25, enter **18** in **Exam score** and **25** in **Total exam points**. **Help** offers the guided tutorial and a separate sample subject with six example exams.
 
 Open **Subject options** to find **Grading settings** and **Compare subjects**. The starter weights are 35% exams, 35% final, and 30% coursework. Open **Plan ahead** to try different scores or find the score you need on the final.
 
 ## How grades are calculated
 
-- Each point score uses `Base + (100 − Base) × Earned / Possible`. Equal-weight categories average the adjusted scores. Points-weighted categories weight each adjusted score by its possible points.
+- Each score uses `Base + (100 − Base) × Score / Total points`. Equal-weight categories average the adjusted scores. Points-weighted categories weight each adjusted score by its total points.
 - The recorded grade is the weighted average over the portion of the course assessed so far. Weighted contributions use each assessment’s share of the full category. For points-weighted categories, all possible points must be known to calculate that share. Empty scores do not earn zero by default.
 - An overall course grade requires category weights totaling 100% and every assessment in each positive-weight category. The exam progress summary covers categories marked **Exams**. The final has its own category type.
 - The sample’s combined participation option replaces both participation categories with one direct contribution of up to 30 percentage points. Switch back to recover their independent entries.

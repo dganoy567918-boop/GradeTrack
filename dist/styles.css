@@ -422,3 +422,15 @@ body:has(.tutorial-dialog[open])::after {
   .trial-row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 1rem; }
   .trial-name { grid-column: 1 / -1; }
 }
+
+@supports (grid-template-rows: subgrid) {
+  .score-points, .trial-row { row-gap: 0; }
+  .score-points > .field, .trial-row > .field {
+    display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0;
+  }
+  .score-points > .field > label, .trial-row > .field > label { align-self: end; }
+  .trial-name, .trial-limit { grid-row: span 3; }
+  @media (max-width: 36rem) {
+    .trial-name { grid-row: auto; margin-bottom: .6rem; }
+  }
+}
