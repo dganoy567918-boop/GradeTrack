@@ -37,8 +37,7 @@
 
   function setEnabled(value) {
     enabled = value;
-    if (enabled) unlock();
-    else stop();
+    if (!enabled) stop();
   }
 
   function play(cue) {

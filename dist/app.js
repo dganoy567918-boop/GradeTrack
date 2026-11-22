@@ -613,7 +613,10 @@
     setGradeRevealStage("ready");
     gradeRevealDialog.showModal();
     if (revealed) showGradeReveal();
-    else $("#grade-reveal-start").focus();
+    else {
+      if (navigator.userActivation?.isActive) revealAudio?.unlock();
+      $("#grade-reveal-start").focus();
+    }
   }
 
   function setGradeRevealStage(stage) {
@@ -809,9 +812,12 @@
     }
   });
   window.addEventListener("pagehide", () => revealAudio?.stop());
-  $("#reveal-sound").addEventListener("change", event => {
+  const revealSound = $("#reveal-sound");
+  revealAudio?.setEnabled(revealSound.checked);
+  revealSound.addEventListener("change", event => {
     const enabled = event.target.checked;
     revealAudio?.setEnabled(enabled);
+    if (enabled) revealAudio?.unlock();
     setText($("#reveal-sound-state"), enabled ? "On" : "Off");
   });
 
