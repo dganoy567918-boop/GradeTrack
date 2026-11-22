@@ -12,6 +12,7 @@
     compare: '<path d="M4 20h16M7 16V9m5 7V4m5 12v-5"/>',
     settings: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--icon-fill,white)"/><circle cx="15" cy="17" r="2" fill="var(--icon-fill,white)"/>',
     x: '<path d="m6 6 12 12M18 6 6 18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
   };
   const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
   const percent = value => value === null || value === undefined ? "—" : `${value.toFixed(2)}%`;
@@ -46,7 +47,7 @@
       target: ".score-points",
       fallback: '[data-action="add-row"]',
       copy: "Enter the points you got and the points possible. For 18 out of 25, enter 18 and 25. The <strong>Grade for this assessment</strong> is 76.20% with the default Base 15.",
-      fallbackCopy: "Use <strong>Add assessment</strong> in the worksheet to create a score row. If your subject has no categories, add one in <strong>Grading settings</strong> first.",
+      fallbackCopy: "Use the <strong>add button</strong> for your category to create a score row. If your subject has no categories, add one in <strong>Grading settings</strong> first.",
     },
     {
       title: "Read your results",
@@ -156,6 +157,14 @@
       ${view === "compare" ? '<h1 class="view-title" tabindex="-1">Compare subjects</h1>' : ""}`;
   }
 
+  function assessmentAddLabel(category) {
+    if (category.kind === "exam") return "Add exam assessment";
+    if (category.kind === "final") return "Add final exam assessment";
+    const name = category.name.trim();
+    if (name.toLowerCase() === "coursework") return "Add coursework assessment";
+    return name ? `Add assessment to ${name}` : "Add assessment";
+  }
+
   function scoreCategory(category, initiallyOpen = false) {
     const title = nameOf(category, "Untitled category");
     const direct = category.mode === "contribution";
@@ -198,7 +207,8 @@
     return `<details class="panel score-category" data-score-disclosure="${disclosure}"${(scoreDisclosures.get(disclosure) ?? initiallyOpen) ? " open" : ""}>
       <summary><span class="score-category-name">${esc(title)}</span><span class="recorded-count" id="category-${category.id}-count"></span></summary>
       ${rows || '<p class="panel-body">Add an assessment to enter scores for this category.</p>'}
-      ${direct ? "" : `<div class="category-footer">${button("add-row", "Add assessment", { className: "text-button", data })}</div>`}
+      ${direct ? "" : `<div class="category-footer">${button("add-row", `<span>${esc(assessmentAddLabel(category))}</span>`,
+        { className: "add-assessment", icon: "plus", data })}</div>`}
     </details>`;
   }
 

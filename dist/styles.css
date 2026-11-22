@@ -181,7 +181,14 @@ details > summary { cursor: pointer; }
 .course-breakdown > summary { padding: .65rem 1rem; min-height: 2.75rem; }
 .grade-details-content { display: grid; gap: .35rem; color: var(--muted); font-size: .9375rem; padding: .35rem 0 .55rem; }
 .raw-grade strong { color: var(--ink); }
-.category-footer { padding: .15rem .5rem .3rem; }
+.category-footer { padding: .65rem 1rem .8rem; border-top: 1px solid var(--rule); }
+.button.add-assessment {
+  max-width: 100%; min-height: 3rem; padding: .55rem .8rem; justify-content: flex-start;
+  background: var(--rose); color: var(--maroon-dark); border-color: var(--rose-dark);
+  font-size: 1rem; font-weight: 700; text-align: left;
+}
+.button.add-assessment:hover:not(:disabled) { background: #f3d9e2; color: var(--maroon-dark); border-color: var(--maroon); }
+.add-assessment span { min-width: 0; overflow-wrap: anywhere; }
 .remove { background: transparent; border-color: transparent; }
 .remove svg { width: .95rem; height: .95rem; }
 .score-status { display: inline-block; font-size: .875rem; font-weight: 600; border-radius: .1875rem; line-height: 1.15; padding: .22rem .4rem; }
@@ -383,6 +390,7 @@ body:has(.tutorial-dialog[open])::after {
 }
 
 @media (max-width: 46rem) {
+  .category-footer .add-assessment { width: 100%; }
   .masthead-inner { min-height: 3.35rem; }
   .brand { font-size: 1.65rem; }
   .brand img { width: 1.85rem; height: 1.85rem; }
