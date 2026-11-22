@@ -230,20 +230,18 @@
   function renderScores(subject) {
     const [first, ...other] = model.activeCategories(subject);
     return `<div class="score-layout">
-      <section class="score-start" aria-labelledby="worksheet-title">
-        <header class="score-intro"><h1 id="worksheet-title" tabindex="-1">Enter scores</h1>
-          <p>For 18 out of 25, enter 18 as your score and 25 as the total. The item count is the total when each item is worth 1 point.</p>
-        </header>
+      <header class="score-intro"><h1 id="worksheet-title" tabindex="-1">Enter scores</h1>
+        <p>For 18 out of 25, enter 18 as your score and 25 as the total. The item count is the total when each item is worth 1 point.</p>
+      </header>
+      <section id="recorded-overview" class="recorded-overview" aria-label="Course results"></section>
+      <div class="score-entry">
         ${first ? scoreCategory(first, true) : '<p class="panel panel-body">Add a category in Grading settings to start entering scores.</p>'}
-      </section>
-      <aside class="score-results" aria-label="Course results">
-        <section id="recorded-overview" class="recorded-overview"></section>
-        <details class="panel course-breakdown" data-score-disclosure="course-${subject.id}"${scoreDisclosures.get(`course-${subject.id}`) ? " open" : ""}>
-          <summary>Course breakdown</summary>
-          <div id="recorded-details"></div>
-        </details>
-      </aside>
-      ${other.length ? `<div class="score-extra">${other.map(category => scoreCategory(category)).join("")}</div>` : ""}
+        ${other.length ? `<div class="score-extra">${other.map(category => scoreCategory(category)).join("")}</div>` : ""}
+      </div>
+      <details class="panel course-breakdown" data-score-disclosure="course-${subject.id}"${scoreDisclosures.get(`course-${subject.id}`) ? " open" : ""}>
+        <summary>Course breakdown</summary>
+        <div id="recorded-details"></div>
+      </details>
     </div>`;
   }
 

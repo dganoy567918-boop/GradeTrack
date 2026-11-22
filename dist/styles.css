@@ -152,12 +152,12 @@ details > summary { cursor: pointer; }
 .weight-label { flex: none; color: var(--maroon); font-size: .875rem; font-weight: 700; background: var(--rose); padding: .12rem .45rem; border-radius: .1875rem; }
 .score-layout {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 30%);
-  grid-template-areas: "entry results" "categories results"; align-items: start; gap: .8rem clamp(1rem, 2.5vw, 1.6rem);
+  grid-template-areas: "intro results" "entry results" "entry breakdown";
+  grid-template-rows: max-content auto 1fr; align-items: start; column-gap: clamp(1rem, 2.5vw, 1.6rem);
 }
-.score-start { grid-area: entry; min-width: 0; }
-.score-extra { grid-area: categories; display: grid; gap: .65rem; }
-.score-results { grid-area: results; display: grid; gap: .7rem; }
-.score-intro { margin-bottom: .9rem; }
+.score-entry { grid-area: entry; display: grid; gap: .8rem; min-width: 0; }
+.score-extra { display: grid; gap: .65rem; }
+.score-intro { grid-area: intro; margin-bottom: .9rem; }
 .score-intro h1 { font-size: clamp(2.55rem, 5vw, 3.35rem); }
 .score-intro p { color: var(--muted); margin-top: .35rem; }
 .score-category > summary {
@@ -190,6 +190,7 @@ details > summary { cursor: pointer; }
 .assessment-grade strong { font: 700 1.8rem/1 var(--display); font-variant-numeric: tabular-nums; }
 .row-grade-details > summary, .course-breakdown > summary { font-weight: 600; color: var(--maroon); }
 .row-grade-details > summary { padding-block: .32rem; min-height: 2.75rem; display: list-item; align-content: center; }
+.course-breakdown { grid-area: breakdown; }
 .course-breakdown > summary { padding: .65rem 1rem; min-height: 2.75rem; }
 .grade-details-content { display: grid; gap: .35rem; color: var(--muted); font-size: .9375rem; padding: .35rem 0 .55rem; }
 .raw-grade strong { color: var(--ink); }
@@ -212,6 +213,7 @@ details > summary { cursor: pointer; }
 .direct-cap { color: var(--muted); align-self: center; }
 
 .recorded-overview {
+  grid-area: results; margin-bottom: .7rem;
   padding: 1rem 1.125rem .9rem; min-width: 0; border-radius: .375rem;
   color: var(--white); background: var(--maroon); border: 1px solid var(--maroon-dark);
 }
@@ -496,10 +498,12 @@ body:has(.tutorial-dialog[open])::after {
 }
 
 @media (max-width: 49rem) {
-  .score-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
-  .score-start, .score-extra { grid-area: auto; }
-  .score-results { display: contents; }
-  .course-breakdown { order: 1; }
+  .score-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "results" "entry" "breakdown";
+    grid-template-rows: none; row-gap: .8rem;
+  }
+  .score-intro, .recorded-overview { margin-bottom: 0; }
 }
 
 @media (max-width: 46rem) {
