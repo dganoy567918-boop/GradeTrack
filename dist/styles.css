@@ -323,7 +323,18 @@ dialog input { min-height: 2.75rem !important; }
 .dialog-actions { display: flex; justify-content: end; gap: .6rem; margin-top: 1rem; }
 
 .grade-reveal-dialog [hidden] { display: none; }
-.grade-reveal-dialog { width: min(29rem, calc(100% - 2rem)); padding: 0; text-align: center; }
+.reveal-sound-option {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem;
+  min-height: 2.75rem; padding: .4rem .45rem; cursor: pointer;
+}
+.reveal-sound-option input { accent-color: var(--maroon); margin: 0; }
+#reveal-sound-state { color: var(--muted); font-size: .875rem; }
+.grade-reveal-dialog {
+  width: min(29rem, calc(100% - 2rem)); max-height: calc(100% - 2rem);
+  width: min(29rem, calc(100% - 2 * max(1rem, env(safe-area-inset-left), env(safe-area-inset-right))));
+  max-height: calc(100dvh - 2 * max(1rem, env(safe-area-inset-top), env(safe-area-inset-bottom)));
+  padding: 0; text-align: center; overflow: auto; overscroll-behavior: contain;
+}
 .grade-reveal-header { padding: 1rem 1.2rem; background: var(--maroon); color: var(--white); }
 .grade-reveal-header h2 { margin: 0; font-size: clamp(1.5rem, 5vw, 1.9rem); }
 .grade-reveal-ready { padding: 1.5rem 1.2rem; }
@@ -331,46 +342,65 @@ dialog input { min-height: 2.75rem !important; }
   min-height: 12rem; padding: 1.15rem 1.2rem; display: grid; justify-items: center; align-content: center; gap: .5rem;
 }
 .grade-reveal-wait p { color: var(--muted); }
-#grade-reveal-count { font: 700 4.25rem/1 var(--display); color: var(--maroon); }
-.grade-reveal-result { position: relative; isolation: isolate; overflow: hidden; }
-.grade-reveal-result h3 { font: 700 2rem/1.05 var(--display); }
-.grade-reveal-result h3:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.reveal-countdown-meter { position: relative; width: 6.25rem; aspect-ratio: 1; display: grid; place-items: center; }
+.reveal-countdown-meter svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.reveal-countdown-meter circle { fill: none; stroke-width: 2.5; }
+.reveal-countdown-track { stroke: var(--rose-dark); }
+.reveal-countdown-progress { stroke: var(--maroon); stroke-dasharray: 1; stroke-linecap: round; }
+#grade-reveal-count { font: 700 4rem/1 var(--display); color: var(--maroon); }
+.grade-reveal-result h3 {
+  display: flex; align-items: center; justify-content: center; gap: .45rem;
+  font: 700 clamp(1.5rem, 6vw, 2rem)/1.05 var(--display);
+}
+.grade-reveal-result :focus-visible, .grade-reveal-breakdown h3:focus-visible {
+  outline: 2px solid currentColor; outline-offset: 3px;
+}
 .grade-reveal-result.is-passing h3 { color: var(--green); }
 .grade-reveal-result.is-below h3 { color: var(--maroon-dark); }
 .grade-reveal-result .grade-line { justify-content: center; }
+.grade-reveal-result .grade-line > strong { font-size: clamp(2.5rem, 11vw, 3.6rem); }
+.reveal-check { width: 1.35rem; height: 1.35rem; }
+.reveal-check path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.grade-reveal-breakdown { padding: 1rem clamp(.85rem, 4vw, 1.2rem); text-align: left; }
+.grade-reveal-breakdown h3 { font: 700 1.55rem/1.1 var(--display); }
+.reveal-category-list { margin: .55rem 0 .75rem; padding: 0; list-style: none; }
+.reveal-category-list li { border-bottom: 1px solid var(--rule); padding: .55rem 0; }
+.reveal-category-list h4 { margin: 0 0 .25rem; font-size: .9375rem; overflow-wrap: anywhere; }
+.grade-breakdown-metrics {
+  display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: .5rem;
+}
+.grade-breakdown-metrics dt { color: var(--muted); font-size: .8125rem; line-height: 1.2; }
+.grade-breakdown-metrics dd { font-weight: 600; overflow-wrap: anywhere; }
+.grade-breakdown-total { padding: .5rem .65rem; border-radius: .25rem; background: var(--rose); }
+.grade-breakdown-total > div { display: flex; justify-content: space-between; gap: .6rem; }
+.grade-breakdown-total dd { font-weight: 700; color: var(--maroon-dark); }
 .grade-reveal-actions {
   display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; padding: .85rem 1rem;
   border-top: 1px solid var(--rule);
 }
 .grade-reveal-actions:not(:has(button:not([hidden]))) { display: none; }
-.reveal-confetti { display: none; }
-
 @media (prefers-reduced-motion: no-preference) {
-  .grade-reveal-result:not([hidden]) { animation: reveal-appear .35s ease-out both; }
-  .reveal-confetti { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-  .reveal-confetti i {
-    position: absolute; top: 2.8rem; left: 50%; width: .4rem; height: .55rem; border-radius: .08rem;
-    background: var(--maroon); animation: reveal-confetti .85s cubic-bezier(.15, .62, .36, 1) both;
+  .grade-reveal-result.reveal-motion:not([hidden]) { animation: reveal-appear .32s ease-out both; }
+  .reveal-motion.is-passing .grade-line { animation: reveal-grade-in .32s ease-out both; }
+  .reveal-motion .reveal-check path {
+    stroke-dasharray: 1;
+    animation: reveal-check-in .28s .06s ease-out both;
   }
-  .reveal-confetti i:nth-child(2n) { background: var(--green); }
-  .reveal-confetti i:nth-child(3n) { background: #b77836; }
-  .reveal-confetti i:nth-child(1) { --confetti-x: -7.3rem; --confetti-y: -1.5rem; --confetti-turn: -50deg; }
-  .reveal-confetti i:nth-child(2) { --confetti-x: -6.6rem; --confetti-y: .9rem; --confetti-turn: 100deg; }
-  .reveal-confetti i:nth-child(3) { --confetti-x: -8.3rem; --confetti-y: 2.7rem; --confetti-turn: -155deg; }
-  .reveal-confetti i:nth-child(4) { --confetti-x: -5.6rem; --confetti-y: -2.3rem; --confetti-turn: 70deg; }
-  .reveal-confetti i:nth-child(5) { --confetti-x: 6.8rem; --confetti-y: -1.9rem; --confetti-turn: 50deg; }
-  .reveal-confetti i:nth-child(6) { --confetti-x: 7.2rem; --confetti-y: .65rem; --confetti-turn: -100deg; }
-  .reveal-confetti i:nth-child(7) { --confetti-x: 8.1rem; --confetti-y: 2.4rem; --confetti-turn: 155deg; }
-  .reveal-confetti i:nth-child(8) { --confetti-x: 5.3rem; --confetti-y: -2.7rem; --confetti-turn: -70deg; }
   @keyframes reveal-appear {
-    from { opacity: .6; }
+    from { opacity: .72; }
     to { opacity: 1; }
   }
-  @keyframes reveal-confetti {
-    0% { opacity: 0; transform: translateY(-.4rem); }
-    24% { opacity: .8; }
-    100% { opacity: 0; transform: translate(var(--confetti-x), var(--confetti-y)) rotate(var(--confetti-turn)); }
+  @keyframes reveal-grade-in {
+    from { transform: translateY(.25rem); }
+    to { transform: none; }
   }
+  @keyframes reveal-check-in {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-countdown-progress { display: none; }
 }
 
 body:has(.welcome[open], .tutorial-dialog[open], .grade-reveal-dialog[open]) { overflow: hidden; }

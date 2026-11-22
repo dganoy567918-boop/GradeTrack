@@ -11,6 +11,7 @@
   <script defer src="grading.js"></script>
   <script defer src="calculator.js"></script>
   <script defer src="subjects.js"></script>
+  <script defer src="reveal-audio.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -120,6 +121,11 @@
         <div class="action-panel">
           <button class="button" type="button" id="tutorial-launch" data-action="start-tutorial" aria-haspopup="dialog" hidden>Guided tutorial</button>
           <button class="button" type="button" data-action="sample">Load sample</button>
+          <label class="reveal-sound-option">
+            <input type="checkbox" id="reveal-sound" autocomplete="off">
+            <span>Sound effects</span>
+            <span id="reveal-sound-state" aria-hidden="true">Off</span>
+          </label>
           <p>Scores reset when you refresh or close this page.</p>
         </div>
       </details>
@@ -169,14 +175,23 @@
     <div id="grade-reveal-ready" class="grade-reveal-ready" hidden>
       <p>See your overall grade and whether it meets your passing target.</p>
     </div>
-    <div id="grade-reveal-wait" class="grade-reveal-wait" tabindex="-1" hidden>
-      <p>Revealing in<span class="sr-only"> three seconds.</span></p>
-      <span id="grade-reveal-count" aria-hidden="true">3</span>
+    <div id="grade-reveal-wait" class="grade-reveal-wait" tabindex="-1" aria-labelledby="grade-reveal-countdown-label" hidden>
+      <p id="grade-reveal-countdown-label">Revealing in<span class="sr-only"> three seconds.</span></p>
+      <div class="reveal-countdown-meter" aria-hidden="true">
+        <svg viewBox="0 0 100 100" focusable="false">
+          <circle class="reveal-countdown-track" cx="50" cy="50" r="45"/>
+          <circle id="grade-reveal-progress" class="reveal-countdown-progress" cx="50" cy="50" r="45" pathLength="1"/>
+        </svg>
+        <span id="grade-reveal-count">3</span>
+      </div>
     </div>
     <div id="grade-reveal-result" class="grade-reveal-result" hidden></div>
+    <div id="grade-reveal-breakdown" class="grade-reveal-breakdown" hidden></div>
     <div class="grade-reveal-actions">
       <button class="button primary" type="button" id="grade-reveal-start" data-action="start-grade-reveal" autofocus>Reveal final grade</button>
+      <button class="button primary" type="button" id="grade-reveal-details" data-action="open-grade-breakdown" hidden>View grade breakdown</button>
       <button class="button" type="button" id="grade-reveal-back" data-action="close-grade-reveal" hidden>Back to scores</button>
+      <button class="button" type="button" id="grade-breakdown-back" data-action="close-grade-breakdown" hidden>Back to result</button>
     </div>
   </dialog>
   <dialog id="subject-dialog" aria-labelledby="subject-dialog-title">
