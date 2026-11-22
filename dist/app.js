@@ -879,8 +879,8 @@
         while (category.rows.some(row => row.name === `${prefix} ${sequence}`)) sequence++;
         const row = model.row(`${prefix} ${sequence}`);
         category.rows.push(row);
-        render(`#name-${row.id}`);
-        $(`#name-${row.id}`).select();
+        scoreDisclosures.set(`category-${categoryId}`, true);
+        render(`#actual-${row.id}-earned`);
         break;
       }
       case "remove-row": removeRow(subject, categoryId, rowId); break;
