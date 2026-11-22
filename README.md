@@ -1,21 +1,36 @@
 # GradeTrack
 
-GradeTrack is a multi-subject university grade calculator. It runs entirely in the browser using HTML, CSS, and vanilla JavaScript.
+GradeTrack is a browser-based university grade calculator. It helps students record assessment scores, understand their current standing, and plan the score they need on a final exam.
+
+**Developed by Derick Jay Ganoy**
+
+Live app: [gradetrack.awakebramble2.chatgpt.site](https://gradetrack.awakebramble2.chatgpt.site)
+
+## What it does
+
+- Record scores for exams, final exams, and coursework.
+- Calculate adjusted grades using the subject's grading settings and category weights.
+- Show whether an assessment is passing based on the selected threshold.
+- Compare subjects and test possible scores with What-if planning.
+- Calculate the final exam score needed to reach a target grade.
+- Work offline in the browser without sending scores to a server.
 
 ## Run locally
 
-Open [dist/index.html](dist/index.html) in a browser, or serve the `dist` folder with VS Code Live Server. The calculator includes its fonts and works offline. In **Scores**, enter the score and total points for each assessment. For an exam score of 18 out of 25, enter **18** in **Exam score** and **25** in **Total exam points**. **Help** offers the guided tutorial and a separate sample subject with six example exams.
+Open [dist/index.html](dist/index.html) in a browser, or serve the `dist` folder with VS Code Live Server. The calculator includes its fonts and works offline.
+
+In **Scores**, enter the score and total points for each assessment. For an exam score of 18 out of 25, enter **18** in **Exam score** and **25** in **Total exam points**. **Help** opens the guided tutorial and a sample subject with six example exams.
 
 Open **Subject options** to find **Grading settings** and **Compare subjects**. The starter weights are 35% exams, 35% final, and 30% coursework. Open **Plan ahead** to try different scores or find the score you need on the final.
 
 ## How grades are calculated
 
-- Each score uses `Base + (100 − Base) × Score / Total points`. Equal-weight categories average the adjusted scores. Points-weighted categories weight each adjusted score by its total points.
-- The recorded grade is the weighted average over the portion of the course assessed so far. Weighted contributions use each assessment’s share of the full category. For points-weighted categories, all possible points must be known to calculate that share. Empty scores do not earn zero by default.
+- Each score uses `Base + (100 - Base) x Score / Total points`. Equal-weight categories average the adjusted scores. Points-weighted categories weight each adjusted score by its total points.
+- The recorded grade is the weighted average over the portion of the course assessed so far. Weighted contributions use each assessment's share of the full category. For points-weighted categories, all possible points must be known to calculate that share. Empty scores do not earn zero by default.
 - An overall course grade requires category weights totaling 100% and every assessment in each positive-weight category. The exam progress summary covers categories marked **Exams**. The final has its own category type.
-- The sample’s combined participation option replaces both participation categories with one direct contribution of up to 30 percentage points. Switch back to recover their independent entries.
-- **What-if** and **Final exam target** share expected assessment scores. Forecasts use recorded values for blank entries, with an explicit option to give missing earned scores zero when totals are known. The final exam target shows the score needed with the other inputs held fixed. If uniformly weighted questions are specified, the calculator rounds up to a whole answer and projects the grade at that attainable score.
-- New subjects use the provisional University of Mindanao grade scale by default. In **Grading settings**, edit the bands for the selected subject or turn off letter and point grades. A grade enters a band at its exact minimum using its full precision.
+- The sample's combined participation option replaces both participation categories with one direct contribution of up to 30 percentage points. Switch back to recover their independent entries.
+- **What-if** and **Final exam target** share expected assessment scores. Forecasts use recorded values for blank entries, with an explicit option to give missing earned scores zero when totals are known. The final exam target shows the score needed with the other inputs held fixed.
+- New subjects use the provisional University of Mindanao grade scale by default. In **Grading settings**, edit the bands for the selected subject or turn off letter and point grades.
 
 Subjects, scores, settings, and simulations live in temporary memory. Refreshing or closing the page clears them. The application does not send scores to a server or store them on the device.
 
