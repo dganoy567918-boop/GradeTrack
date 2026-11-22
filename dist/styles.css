@@ -171,10 +171,14 @@ details > summary { cursor: pointer; }
 .score-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
 .score-points input[type="number"] { min-height: 2.75rem; }
 .assessment-grade {
-  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem .7rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .7rem;
   margin-top: .7rem; padding: .5rem .65rem; background: #fcf1f4; border-radius: .25rem;
   color: var(--maroon-dark); font-weight: 600;
 }
+.assessment-grade-summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .55rem; min-width: 0;
+}
+.assessment-status:empty { display: none; }
 .assessment-grade strong { font: 700 1.8rem/1 var(--display); font-variant-numeric: tabular-nums; }
 .row-grade-details > summary, .course-breakdown > summary { font-weight: 600; color: var(--maroon); }
 .row-grade-details > summary { padding-block: .32rem; min-height: 2.75rem; display: list-item; align-content: center; }

@@ -203,7 +203,10 @@
           ${numeric({ id: `actual-${row.id}-total`, label: labels.total, context: name, value: row.total, group: "actual", key: "total", data: scope, placeholder: "—" })}
         </div>
         <div class="assessment-grade">
-          <span>Grade for this assessment</span>
+          <div class="assessment-grade-summary">
+            <span>Grade for this assessment</span>
+            <span class="assessment-status" id="row-${row.id}-status"></span>
+          </div>
           <strong id="row-${row.id}-adjusted"></strong>
         </div>
         <details class="row-grade-details" data-score-disclosure="grade-${row.id}"${scoreDisclosures.get(`grade-${row.id}`) ? " open" : ""}>
@@ -212,7 +215,6 @@
             <div class="raw-grade"><span>Raw percentage</span> <strong id="row-${row.id}-raw"></strong></div>
             <p id="row-${row.id}-formula"></p>
             <p id="row-${row.id}-contribution" hidden></p>
-            <span id="row-${row.id}-status"></span>
           </div>
         </details>
       </div>`;
@@ -293,15 +295,21 @@
     </section>`;
   }
 
+  function assessmentStatus(grade, target) {
+    if (target === null) return { label: "Recorded", tone: "quiet" };
+    return grading.meets(grade, target)
+      ? { label: "Passed", tone: "passing" }
+      : { label: "Below passing", tone: "error" };
+  }
+
   function statusMarkup(row, target) {
     if (Object.keys(row.errors).length) return '<span class="score-status error">Check score</span>';
     if (row.adjusted === null) {
       return row.total > 0 || row.earned !== null ? '<span class="score-status quiet">Incomplete</span>'
         : '<span class="score-status quiet">Unrecorded</span>';
     }
-    if (target === null) return '<span class="score-status quiet">Recorded</span>';
-    return grading.meets(row.adjusted, target) ? '<span class="score-status passing">Passed</span>'
-      : '<span class="score-status error">Below passing</span>';
+    const { label, tone } = assessmentStatus(row.adjusted, target);
+    return `<span class="score-status ${tone}">${label}</span>`;
   }
 
   function writeScores(result, subject) {
@@ -319,7 +327,9 @@
           weighted.hidden = !result.weights.valid || row.contribution == null;
           if (!weighted.hidden) setText(weighted, `Course contribution: ${contribution(row.contribution)}`);
         }
-        $(`#row-${row.id}-status`).innerHTML = statusMarkup(row, result.target);
+        const status = $(`#row-${row.id}-status`);
+        status.innerHTML = status.classList.contains("assessment-status") && row.adjusted === null
+          ? "" : statusMarkup(row, result.target);
         inputError(`actual-${row.id}-earned`, row.errors.earned);
         inputError(`actual-${row.id}-total`, row.errors.total);
       }
@@ -582,8 +592,10 @@
       writeScores(recorded, subject);
       if (isEditing) {
         const editedRow = recorded.categories.flatMap(category => category.rows).find(row => row.id === editingRowId);
-        if (editedRow?.adjusted != null) announce(`Grade for this assessment ${percent(editedRow.adjusted)}.`, 420);
-        else if (editedRow) announce("");
+        if (editedRow?.adjusted != null) {
+          const outcome = recorded.target === null ? "" : ` ${assessmentStatus(editedRow.adjusted, recorded.target).label}.`;
+          announce(`Grade for this assessment ${percent(editedRow.adjusted)}.${outcome}`, 420);
+        } else if (editedRow) announce("");
       }
     }
     if (view === "settings") writeSettings(recorded, subject);
