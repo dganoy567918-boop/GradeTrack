@@ -342,6 +342,7 @@ dialog input { min-height: 2.75rem !important; }
   min-height: 12rem; padding: 1.15rem 1.2rem; display: grid; justify-items: center; align-content: center; gap: .5rem;
 }
 .grade-reveal-wait p { color: var(--muted); }
+.grade-reveal-result { position: relative; isolation: isolate; }
 .reveal-countdown-meter { position: relative; width: 6.25rem; aspect-ratio: 1; display: grid; place-items: center; }
 .reveal-countdown-meter svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .reveal-countdown-meter circle { fill: none; stroke-width: 2.5; }
@@ -379,13 +380,34 @@ dialog input { min-height: 2.75rem !important; }
   border-top: 1px solid var(--rule);
 }
 .grade-reveal-actions:not(:has(button:not([hidden]))) { display: none; }
+.reveal-confetti { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .grade-reveal-result.reveal-motion:not([hidden]) { animation: reveal-appear .32s ease-out both; }
   .reveal-motion.is-passing .grade-line { animation: reveal-grade-in .32s ease-out both; }
+  .reveal-motion.is-passing h3 { animation: reveal-pass-pop .44s ease-out both; }
   .reveal-motion .reveal-check path {
     stroke-dasharray: 1;
     animation: reveal-check-in .28s .06s ease-out both;
   }
+  .reveal-motion .reveal-confetti {
+    display: block; position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  }
+  .reveal-confetti span {
+    position: absolute; top: 30%; left: 22%; width: .36rem; height: .6rem;
+    border-radius: .1rem; background: var(--maroon);
+    animation: reveal-pass-confetti .78s ease-out both;
+  }
+  .reveal-confetti span:nth-child(n+5) { left: 77%; }
+  .reveal-confetti span:nth-child(2n) { background: var(--green); }
+  .reveal-confetti span:nth-child(3n) { background: #ad7439; }
+  .reveal-confetti span:nth-child(1) { --burst-x: -2.65rem; --burst-y: -1.65rem; --burst-turn: -70deg; }
+  .reveal-confetti span:nth-child(2) { --burst-x: -1.8rem; --burst-y: .2rem; --burst-turn: 90deg; }
+  .reveal-confetti span:nth-child(3) { --burst-x: -2.85rem; --burst-y: 1.4rem; --burst-turn: -130deg; }
+  .reveal-confetti span:nth-child(4) { --burst-x: -.6rem; --burst-y: -2.45rem; --burst-turn: 55deg; }
+  .reveal-confetti span:nth-child(5) { --burst-x: 2.4rem; --burst-y: -1.65rem; --burst-turn: 70deg; }
+  .reveal-confetti span:nth-child(6) { --burst-x: 1.8rem; --burst-y: .2rem; --burst-turn: -90deg; }
+  .reveal-confetti span:nth-child(7) { --burst-x: 2.85rem; --burst-y: 1.4rem; --burst-turn: 130deg; }
+  .reveal-confetti span:nth-child(8) { --burst-x: .6rem; --burst-y: -2.45rem; --burst-turn: -55deg; }
   @keyframes reveal-appear {
     from { opacity: .72; }
     to { opacity: 1; }
@@ -397,6 +419,16 @@ dialog input { min-height: 2.75rem !important; }
   @keyframes reveal-check-in {
     from { stroke-dashoffset: 1; }
     to { stroke-dashoffset: 0; }
+  }
+  @keyframes reveal-pass-pop {
+    0% { transform: scale(.96); }
+    45% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+  @keyframes reveal-pass-confetti {
+    0% { opacity: 0; transform: scale(.55); }
+    25% { opacity: .8; }
+    100% { opacity: 0; transform: translate(var(--burst-x), var(--burst-y)) rotate(var(--burst-turn)); }
   }
 }
 @media (prefers-reduced-motion: reduce) {

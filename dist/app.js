@@ -631,6 +631,7 @@
   function startGradeReveal() {
     if (gradeRevealStage !== "ready" || !gradeRevealDialog.open) return;
     revealAudio?.unlock();
+    revealAudio?.prepareCelebration();
     setGradeRevealStage("countdown");
     revealSecond = 0;
     revealDeadline = performance.now() + revealDuration;
@@ -721,6 +722,7 @@
         result.classList.toggle("is-below", !passing);
         result.classList.toggle("reveal-motion", firstReveal);
         result.innerHTML = `
+          ${passing && firstReveal ? `<div class="reveal-confetti" aria-hidden="true">${"<span></span>".repeat(8)}</div>` : ""}
           <h3 id="grade-reveal-outcome" tabindex="-1" aria-describedby="grade-reveal-value grade-reveal-target grade-reveal-margin">
             ${passing ? '<svg class="reveal-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="m5 12 4 4 10-10"/></svg>' : ""}
             ${outcome}
@@ -746,11 +748,15 @@
     setGradeRevealStage("result");
     setText($("#reveal-submit"), "View final grade");
     $("#grade-reveal-outcome").focus({ preventScroll: true });
-    if (firstReveal && !fallback) revealAudio?.play(passing ? "pass" : "below");
+    if (firstReveal && !fallback) {
+      if (passing) revealAudio?.celebrate();
+      else revealAudio?.play("below");
+    }
   }
 
   function openGradeBreakdown() {
     if (gradeRevealStage !== "result") return;
+    revealAudio?.stop();
     const { categories, grade, target } = gradeRevealSnapshot;
     const { gradeText, targetText } = revealMetrics(grade, target);
     $("#grade-reveal-breakdown").innerHTML = `
