@@ -92,7 +92,8 @@
     if (!enabled || !context || cheerBuffer || cheerLoading) return;
     cheerLoading = true;
     try {
-      // "Joyful - YAY" by Sadiquecat, CC0. https://freesound.org/people/Sadiquecat/sounds/801292/
+      // "Yayyy! Sound Effect", supplied by the GradeTrack maintainer.
+      // Reference: https://www.youtube.com/watch?v=8SoovMIylmA
       const response = await fetch("reveal-yay.mp3");
       if (response.ok) cheerBuffer = await context.decodeAudioData(await response.arrayBuffer());
     } catch {
