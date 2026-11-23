@@ -9,19 +9,19 @@
   });
 
   function subject(name, sample = false) {
-    const categories = sample ? [
-      category("Exams 1–7", "35", "exam", [
-        row("Exam 1", "20", "30"), row("Exam 2", "22", "30"), row("Exam 3", "18", "30"),
-        row("Exam 4", "29", "50"), row("Exam 5", "11", "25"), row("Exam 6", "17", "25"),
-        row("Exam 7"),
-      ]),
+    const exams = sample
+      ? category("Exams 1–7", "35", "exam", [
+          row("Exam 1", "20", "30"), row("Exam 2", "22", "30"), row("Exam 3", "18", "30"),
+          row("Exam 4", "29", "50"), row("Exam 5", "11", "25"), row("Exam 6", "17", "25"),
+          row("Exam 7"),
+        ])
+      : category("Exams", "35", "exam", [row("Exam 1")]);
+
+    const categories = [
+      exams,
       category("Final Exam", "35", "final", [row("Final Exam")]),
       category("Quizzes, Assignments, Plates", "10", "other", [row("Coursework 1")]),
       category("Boardwork, Seatwork, Oral Recitation", "20", "other", [row("Participation 1")]),
-    ] : [
-      category("Exams", "35", "exam", [row("Exam 1")]),
-      category("Final Exam", "35", "final", [row("Final Exam")]),
-      category("Coursework", "30", "other", [row("Coursework 1")]),
     ];
 
     const combined = sample ? {

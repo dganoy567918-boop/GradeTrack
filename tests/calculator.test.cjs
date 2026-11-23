@@ -95,10 +95,10 @@ test("final predictor distinguishes missing assumptions, a reachable target, an 
 
 test("predictor handles zero-gain finals, exact boundaries, and invalid question plans", () => {
   const subject = model.subject("Physics");
-  const final = subject.categories[1].rows[0];
-  subject.categories[0].weight = "0";
-  subject.categories[1].weight = "100";
-  subject.categories[2].weight = "0";
+  const finalCategory = subject.categories.find(category => category.kind === "final");
+  finalCategory.weight = "100";
+  subject.categories = [finalCategory];
+  const final = finalCategory.rows[0];
   const options = { rowId: final.id, total: "30", uniform: true, count: "15", perQuestion: "2" };
   const perfect = calc.predict({ ...subject, base: "0", target: "100" }, options);
   assert.equal(perfect.correct, 15);
@@ -178,4 +178,25 @@ test("subjects get independent configuration, trial scores, and grade bands", ()
   assert.equal(right.categories[0].rows[0].earned, "");
   assert.deepEqual(right.trials, {});
   assert.equal(right.scale[0].minimum, "96");
+});
+
+test("new subjects start with two separately weighted coursework categories", () => {
+  const subject = model.subject("Physics");
+  const categories = model.activeCategories(subject);
+  assert.deepEqual(categories.map(({ name, weight }) => [name, weight]), [
+    ["Exams", "35"],
+    ["Final Exam", "35"],
+    ["Quizzes, Assignments, Plates", "10"],
+    ["Boardwork, Seatwork, Oral Recitation", "20"],
+  ]);
+  assert.equal(calc.evaluate(subject).weights.valid, true);
+  const scores = [["18", "25"], ["18", "25"], ["8", "10"], ["9", "10"]];
+  categories.forEach(({ rows }, index) => {
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].earned, "");
+    assert.equal(rows[0].total, "");
+    const [earned, total] = scores[index];
+    Object.assign(rows[0], { earned, total });
+  });
+  close(calc.evaluate(subject).course, 79.94);
 });
