@@ -4,9 +4,9 @@ GradeTrack is a browser-based university grade calculator. It helps students rec
 
 **Developed by Derick Jay Ganoy**
 
-Live app: [gradetrack.awakebramble2.chatgpt.site](https://gradetrack.awakebramble2.chatgpt.site)
+Live app: [gradetrack.awakebramble2.chatgpt.site](https://mygradetrack.vercel.app)
 
-## What it does
+## What it does  
 
 - Record scores for exams, final exams, and coursework.
 - Calculate adjusted grades using the subject's grading settings and category weights.
