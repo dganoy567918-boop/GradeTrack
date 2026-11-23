@@ -173,7 +173,11 @@ details > summary { cursor: pointer; }
 .score-category[open] > summary { border-bottom: 1px solid var(--rule); }
 .score-category > summary:hover { background: #fdf8fa; }
 .score-category-name { font-size: 1.1rem; font-weight: 700; overflow-wrap: anywhere; }
-.recorded-count { font-size: .875rem; color: var(--muted); margin-left: auto; text-align: right; }
+.score-category-meta {
+  display: grid; justify-items: end; gap: .15rem; max-width: 45%; margin-inline-start: auto;
+  text-align: right; overflow-wrap: anywhere;
+}
+.recorded-count { font-size: .875rem; color: var(--muted); }
 .score-row { padding: .5rem 1rem .65rem; }
 .score-row + .score-row { border-top: 1px solid var(--rule); }
 .score-row-heading { display: flex; gap: .4rem; align-items: center; margin-bottom: .35rem; }

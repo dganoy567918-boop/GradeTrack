@@ -190,6 +190,11 @@
     return assessmentLabels[coursework ? "coursework" : category.kind] ?? assessmentLabels.other;
   }
 
+  function weightBadge(weight) {
+    const label = grading.percentage(weight) === null ? "Weight needed" : `${weight}% weight`;
+    return `<span class="weight-label">${esc(label)}</span>`;
+  }
+
   function scoreCategory(category, initiallyOpen = false) {
     const title = nameOf(category, "Untitled category");
     const direct = category.mode === "contribution";
@@ -233,7 +238,13 @@
       </div>`;
     }).join("");
     return `<details class="panel score-category" data-score-disclosure="${disclosure}"${(scoreDisclosures.get(disclosure) ?? initiallyOpen) ? " open" : ""}>
-      <summary><span class="score-category-name">${esc(title)}</span><span class="recorded-count" id="category-${category.id}-count"></span></summary>
+      <summary>
+        <span class="score-category-name">${esc(title)}</span>
+        <span class="score-category-meta">
+          ${weightBadge(category.weight)}
+          <span class="recorded-count" id="category-${category.id}-count"></span>
+        </span>
+      </summary>
       ${rows || '<p class="panel-body">Add an assessment to enter scores for this category.</p>'}
       ${direct ? "" : `<div class="category-footer">${button("add-row", `<span>${esc(assessmentAddLabel(category))}</span>`,
         { className: "add-assessment", icon: "plus", data })}</div>`}
@@ -446,7 +457,7 @@
       const expectedLabel = direct ? "Weighted points" : `Expected ${labels.score.toLowerCase()}`;
       return `<section class="trial-category">
         <header class="category-heading"><h3>${esc(nameOf(category, "Untitled category"))}</h3>
-          <span class="weight-label">${grading.percentage(category.weight) === null ? "Weight needed" : `${esc(category.weight)}% weight`}</span></header>
+          ${weightBadge(category.weight)}</header>
         ${rows.map(row => {
           const data = `data-row="${row.id}"`;
           const name = nameOf(row, "Untitled assessment");
