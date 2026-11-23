@@ -168,16 +168,53 @@ test("provisional grade bands use configurable minimums without display rounding
   assert.equal(grading.validateScale(bands), false);
 });
 
+test("the optional 1.00–5.00 scale uses the supplied grade bands before rounding", () => {
+  const bands = grading.presetScale("fivePoint");
+  const expected = [
+    [96, "A+", "1.00", "Excellent"],
+    [94, "A", "1.25", "Superior"],
+    [91, "A-", "1.50", "Very Good"],
+    [89, "B+", "1.75", "Good"],
+    [86, "B", "2.00", "Very Satisfactory"],
+    [83, "B-", "2.25", "High Average"],
+    [80, "C+", "2.50", "Average"],
+    [77, "C", "2.75", "Fair"],
+    [75, "C-", "3.00", "Pass"],
+    [70, "D", "4.00", "Conditional"],
+    [0, "F", "5.00", "Failing"],
+  ];
+  assert.equal(grading.validateScale(bands), true);
+  assert.equal(bands.length, expected.length);
+  expected.forEach(([minimum, letter, points, description], index) => {
+    const band = grading.equivalency(minimum, bands);
+    assert.deepEqual(band, { minimum: String(minimum), letter, points, description });
+    if (minimum > 0) {
+      assert.equal(grading.equivalency(minimum - 0.001, bands).points, expected[index + 1][2]);
+    }
+  });
+  assert.equal(grading.equivalency(100, bands).points, "1.00");
+});
+
 test("subjects get independent configuration, trial scores, and grade bands", () => {
   const left = model.subject("Left");
   const right = model.subject("Right");
   left.categories[0].rows[0].earned = "6";
   left.trials[left.categories[0].rows[0].id] = { earned: "10" };
-  left.scale[0].minimum = "98";
+  assert.equal(left.scalePreset, "um");
+  assert.deepEqual(model.activeScale(left), grading.umScale());
+  model.activeScale(left)[0].minimum = "98";
+  left.scalePreset = "fivePoint";
+  assert.equal(model.activeScale(left)[0].minimum, "96");
+  model.activeScale(left)[0].description = "Custom description";
+  left.scalePreset = "um";
+  assert.equal(model.activeScale(left)[0].minimum, "98");
   assert.notEqual(left.categories[0].rows[0].id, right.categories[0].rows[0].id);
   assert.equal(right.categories[0].rows[0].earned, "");
   assert.deepEqual(right.trials, {});
-  assert.equal(right.scale[0].minimum, "96");
+  assert.equal(right.scalePreset, "um");
+  assert.equal(model.activeScale(right)[0].minimum, "96");
+  right.scalePreset = "fivePoint";
+  assert.equal(model.activeScale(right)[0].description, "Excellent");
 });
 
 test("new subjects start with two separately weighted coursework categories", () => {

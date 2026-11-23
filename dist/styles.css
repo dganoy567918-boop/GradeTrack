@@ -237,7 +237,7 @@ details > summary { cursor: pointer; }
 .score-estimate-fields { display: grid; gap: .65rem; }
 .grade-line, .projection-grade { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; }
 .grade-line > strong, .projection-grade > strong { font: 700 3.4rem/.99 var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
-.band { padding: .12rem .4rem; border-radius: .1875rem; color: var(--maroon-dark); background: #f5dce4; font-weight: 700; font-size: .875rem; }
+.band { padding: .12rem .4rem; border-radius: .1875rem; color: var(--maroon-dark); background: #f5dce4; font-weight: 700; font-size: .875rem; overflow-wrap: anywhere; }
 .grade-note { color: #f8dee5; font-size: .9375rem; min-height: 1.4rem; margin-top: .5rem; }
 .summary-list > div { display: flex; justify-content: space-between; gap: .65rem; align-items: baseline; padding: .34rem 0; font-size: .9375rem; }
 .summary-list > div + div { border-top: 1px solid var(--rule); }
@@ -286,7 +286,12 @@ select {
 .weight-total { font-weight: 700; color: var(--green); margin-top: .7rem; }
 .weight-total.invalid { color: var(--error); }
 .scale-editor { max-width: 26rem; margin-top: .8rem; }
+.scale-editor-described { max-width: 36rem; }
+.scale-preset { max-width: 26rem; }
+.scale-preset select { min-height: 2.65rem; font-size: .9375rem; }
+.scale-editor > .panel-note { margin-bottom: .8rem; }
 .scale-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr); gap: .6rem; margin-bottom: .55rem; }
+.scale-editor-described .scale-row { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr) minmax(0, 2fr); }
 .manage-panel .button { justify-content: start; width: 100%; margin-top: .45rem; }
 
 .planning-layout .scores-column > .panel + .panel { margin-top: 1rem; }
@@ -658,6 +663,9 @@ body:has(.tutorial-dialog[open])::after {
 }
 
 @media (max-width: 36rem) {
+  .scale-editor-described .scale-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .scale-description { grid-column: 1 / -1; }
+  .scale-editor-described .scale-row + .scale-row { border-top: 1px solid var(--rule); padding-top: .55rem; }
   .recorded-overview { padding: .8rem 1rem .7rem; }
   .recorded-overview header h2 { font-size: 1.4rem; }
   .category-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.75rem; }

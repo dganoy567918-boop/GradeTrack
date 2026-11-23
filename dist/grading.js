@@ -10,6 +10,29 @@
     { minimum: "0", letter: "F", points: "1.0" },
   ];
 
+  const FIVE_POINT_SCALE = [
+    { minimum: "96", letter: "A+", points: "1.00", description: "Excellent" },
+    { minimum: "94", letter: "A", points: "1.25", description: "Superior" },
+    { minimum: "91", letter: "A-", points: "1.50", description: "Very Good" },
+    { minimum: "89", letter: "B+", points: "1.75", description: "Good" },
+    { minimum: "86", letter: "B", points: "2.00", description: "Very Satisfactory" },
+    { minimum: "83", letter: "B-", points: "2.25", description: "High Average" },
+    { minimum: "80", letter: "C+", points: "2.50", description: "Average" },
+    { minimum: "77", letter: "C", points: "2.75", description: "Fair" },
+    { minimum: "75", letter: "C-", points: "3.00", description: "Pass" },
+    { minimum: "70", letter: "D", points: "4.00", description: "Conditional" },
+    { minimum: "0", letter: "F", points: "5.00", description: "Failing" },
+  ];
+
+  const SCALE_PRESETS = {
+    um: { label: "University of Mindanao (4.0 highest)", bands: UM_SCALE },
+    fivePoint: { label: "1.00–5.00 scale (1.00 highest)", bands: FIVE_POINT_SCALE },
+  };
+
+  function presetScale(id) {
+    return SCALE_PRESETS[id].bands.map(band => ({ ...band }));
+  }
+
   function number(value) {
     if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) return null;
     const parsed = Number(value);
@@ -56,6 +79,8 @@
 
   window.GradeTrackGrading = {
     number, percentage, nearlyEqual, meets, validateWeights, validateScale, equivalency,
-    umScale: () => UM_SCALE.map(band => ({ ...band })),
+    scalePresets: Object.entries(SCALE_PRESETS).map(([id, { label }]) => ({ id, label })),
+    presetScale,
+    umScale: () => presetScale("um"),
   };
 })();

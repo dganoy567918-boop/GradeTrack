@@ -32,7 +32,7 @@ Open **Plan ahead** to try different scores or find the score you need on the fi
 - An overall course grade requires category weights totaling 100% and every assessment in each positive-weight category. The exam progress summary covers categories marked **Exams**. The final has its own category type.
 - The sample's combined participation option replaces both participation categories with one direct contribution of up to 30 percentage points. Switch back to recover their independent entries.
 - **What-if** and **Final exam target** share expected assessment scores. Forecasts use recorded values for blank entries, with an explicit option to give missing earned scores zero when totals are known. The final exam target shows the score needed with the other inputs held fixed.
-- New subjects use the provisional University of Mindanao grade scale by default. In **Grading settings**, edit the bands for the selected subject or turn off letter and point grades.
+- New subjects use the provisional University of Mindanao grade scale by default, with 4.0 as the highest point grade. In **Grading settings → Grade equivalency**, select the optional **1.00–5.00 scale** with 1.00 as the highest, edit the bands for the subject, or turn off letter and point grades. The subject’s passing threshold is set separately.
 
 Subjects, scores, settings, and simulations live in temporary memory. Refreshing or closing the page clears them. The application does not send scores to a server or store them on the device.
 

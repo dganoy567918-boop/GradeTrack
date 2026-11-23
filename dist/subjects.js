@@ -33,9 +33,11 @@
       },
     } : null;
 
+    const { scalePresets, presetScale } = window.GradeTrackGrading;
     return {
       id: id(), name, sample, base: "15", target: "75", categories, combined,
-      scaleEnabled: true, scale: window.GradeTrackGrading.umScale(),
+      scaleEnabled: true, scalePreset: "um",
+      scales: Object.fromEntries(scalePresets.map(({ id }) => [id, presetScale(id)])),
       revealEstimates: {},
       revealedGradeKey: null,
       trials: {}, useZero: false, prediction: { rowId: "", total: null, expected: "", uniform: false, count: "", perQuestion: "" },
@@ -51,5 +53,7 @@
     return [...current.categories, ...(current.combined ? [current.combined.group] : [])].flatMap(item => item.rows);
   }
 
-  window.GradeTrackSubjects = { row, category, subject, activeCategories, allRows };
+  const activeScale = current => current.scales[current.scalePreset];
+
+  window.GradeTrackSubjects = { row, category, subject, activeCategories, allRows, activeScale };
 })();

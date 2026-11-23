@@ -274,8 +274,11 @@
 
   function bandMarkup(grade, subject) {
     if (!subject.scaleEnabled) return "";
-    const band = grading.equivalency(grade, subject.scale);
-    return band ? `<span class="band">${esc(band.letter)} · ${esc(band.points)}</span>` : "";
+    const band = grading.equivalency(grade, model.activeScale(subject));
+    if (!band) return "";
+    const label = `${band.letter} · ${band.points}`;
+    const description = band.description?.trim();
+    return `<span class="band">${esc(description ? `${label} · ${description}` : label)}</span>`;
   }
 
   function scoreRevealMarkup(reveal) {
@@ -411,8 +414,6 @@
           <h3>Grade equivalency</h3>
           <label class="checkbox"><input type="checkbox" data-group="scale-toggle"${checked(subject.scaleEnabled)}>
             <span>Show letter and point grades</span></label>
-          <p class="panel-note">The default is the provisional University of Mindanao scale. You can edit the grade bands for each subject.</p>
-          ${subject.scaleEnabled ? '<p class="panel-note">Percentages are compared with each band’s minimum before rounding for display.</p>' : ""}
           ${subject.scaleEnabled ? scaleEditor(subject) : ""}
         </div>
       </section>
@@ -425,14 +426,26 @@
   }
 
   function scaleEditor(subject) {
-    return `<div class="scale-editor">
-      ${subject.scale.map((band, index) => `<div class="scale-row">
+    const hasDescriptions = subject.scalePreset === "fivePoint";
+    return `<div class="scale-editor${hasDescriptions ? " scale-editor-described" : ""}">
+      <div class="field scale-preset">
+        <label for="grade-scale">Grade scale</label>
+        <select id="grade-scale" data-group="scale-preset">
+          ${grading.scalePresets.map(({ id, label }) => `<option value="${id}"${selected(id === subject.scalePreset)}>${esc(label)}</option>`).join("")}
+        </select>
+      </div>
+      <p class="panel-note">The default is the provisional University of Mindanao scale. Grade bands use the percentage before rounding.</p>
+      ${model.activeScale(subject).map((band, index) => `<div class="scale-row">
         ${numeric({ id: `scale-${index}-minimum`, label: "Minimum %", value: band.minimum, group: "scale", key: "minimum", data: `data-index="${index}"` })}
         <div class="field"><label for="scale-${index}-letter">Letter</label><input id="scale-${index}-letter" maxlength="12" value="${esc(band.letter)}" data-group="scale" data-key="letter" data-index="${index}"></div>
         ${numeric({ id: `scale-${index}-points`, label: "Point grade", value: band.points, group: "scale", key: "points", data: `data-index="${index}"` })}
+        ${hasDescriptions ? `<div class="field scale-description">
+          <label for="scale-${index}-description">Description</label>
+          <input id="scale-${index}-description" maxlength="80" value="${esc(band.description)}" data-group="scale" data-key="description" data-index="${index}">
+        </div>` : ""}
       </div>`).join("")}
       <p class="field-error" id="scale-error" role="status"></p>
-      ${button("reset-scale", "Reset to default scale", { className: "small" })}
+      ${button("reset-scale", "Reset selected scale", { className: "small" })}
     </div>`;
   }
 
@@ -444,7 +457,7 @@
     const total = $("#weight-total");
     total.classList.toggle("invalid", !result.weights.valid);
     setText(total, result.weights.valid ? "Total weight 100%" : `Total weight ${compact(result.weights.total)}%. Enter valid weights that add up to 100%.`);
-    setText($("#scale-error"), subject.scaleEnabled && !grading.validateScale(subject.scale)
+    setText($("#scale-error"), subject.scaleEnabled && !grading.validateScale(model.activeScale(subject))
       ? "Use unique minimums from 0 to 100, including 0. Enter a letter and nonnegative point grade for every band." : "");
   }
 
@@ -545,7 +558,7 @@
     // Only inputs used for this result can invalidate it. Recorded rows that are
     // covered by a whole-category estimate and categories with zero weight are excluded.
     const key = ready ? JSON.stringify([
-      recorded.base, recorded.target, subject.scaleEnabled ? subject.scale : null,
+      recorded.base, recorded.target, subject.scaleEnabled ? model.activeScale(subject) : null,
       config.categories.flatMap((category, index) => {
         const { weight, rows } = recorded.categories[index];
         return weight > 0 ? [[category.id, category.mode, weight, estimateValues.has(category.id)
@@ -1266,7 +1279,10 @@
         break;
       }
       case "remove-category": removeCategory(subject, categoryId); break;
-      case "reset-scale": subject.scale = grading.umScale(); render('[data-action="reset-scale"]'); break;
+      case "reset-scale":
+        subject.scales[subject.scalePreset] = grading.presetScale(subject.scalePreset);
+        render('[data-action="reset-scale"]');
+        break;
       case "reset-trials":
         subject.trials = {};
         subject.useZero = false;
@@ -1308,7 +1324,7 @@
     switch (group) {
       case "setting": subject[key] = value; break;
       case "category": subject.categories.find(item => item.id === categoryId)[key] = value; break;
-      case "scale": subject.scale[index][key] = value; break;
+      case "scale": model.activeScale(subject)[index][key] = value; break;
       case "reveal-estimate": subject.revealEstimates[categoryId] = value; break;
       case "predict":
         subject.prediction.rowId = predictionSetup(subject).options.rowId;
@@ -1359,6 +1375,9 @@
     } else if (group === "scale-toggle") {
       subject.scaleEnabled = control.checked;
       render('[data-group="scale-toggle"]');
+    } else if (group === "scale-preset") {
+      subject.scalePreset = control.value;
+      render("#grade-scale");
     } else if (group === "use-zero") {
       subject.useZero = control.checked;
       refresh(true);
