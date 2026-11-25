@@ -13,6 +13,7 @@
   <script defer src="subjects.js"></script>
   <script defer src="reveal-audio.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="feedback.js"></script>
 </head>
 <body>
   <dialog class="welcome" id="welcome" aria-labelledby="welcome-title" aria-describedby="welcome-description">
@@ -121,6 +122,7 @@
         <div class="action-panel">
           <button class="button" type="button" id="tutorial-launch" data-action="start-tutorial" aria-haspopup="dialog" hidden>Guided tutorial</button>
           <button class="button" type="button" data-action="sample">Load sample</button>
+          <button class="button" type="button" id="feedback-launch" aria-haspopup="dialog" hidden>Send Feedback</button>
           <label class="reveal-sound-option">
             <input type="checkbox" id="reveal-sound" autocomplete="off" checked>
             <span>Sound effects</span>
@@ -193,6 +195,55 @@
       <button class="button" type="button" id="grade-reveal-back" data-action="close-grade-reveal" hidden>Back to scores</button>
       <button class="button" type="button" id="grade-breakdown-back" data-action="close-grade-breakdown" hidden>Back to result</button>
     </div>
+  </dialog>
+  <dialog class="feedback-dialog" id="feedback-dialog" aria-labelledby="feedback-title">
+    <header class="feedback-header">
+      <h2 id="feedback-title">Send Feedback</h2>
+    </header>
+    <form id="feedback-form" action="https://formspree.io/f/xbgowabv" method="post" autocomplete="off">
+      <fieldset id="feedback-fields" aria-label="Feedback details">
+        <div class="feedback-choices">
+          <div>
+            <label for="feedback-category">Feedback category</label>
+            <select id="feedback-category" name="category" required autofocus>
+              <option value="">Choose a category</option>
+              <option>Report a bug</option>
+              <option>Suggest a feature</option>
+              <option>Something is confusing</option>
+              <option>Other feedback</option>
+            </select>
+          </div>
+          <div>
+            <label for="feedback-feature">Affected feature (optional)</label>
+            <select id="feedback-feature" name="feature">
+              <option value="">Choose a feature</option>
+              <option>Grade Calculator</option>
+              <option>Final Exam Predictor</option>
+              <option>Grade Simulator</option>
+              <option>Grade Reveal</option>
+              <option>Subject Management</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="feedback-message">Your feedback</label>
+          <textarea id="feedback-message" name="message" rows="4" required maxlength="2000" aria-describedby="feedback-count feedback-privacy"></textarea>
+          <p id="feedback-count">0 / 2,000 characters</p>
+        </div>
+        <div>
+          <label for="feedback-email">Email address (optional, only if you'd like a reply).</label>
+          <input id="feedback-email" name="email" type="email" autocapitalize="none" spellcheck="false">
+        </div>
+        <input type="text" name="_gotcha" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p id="feedback-privacy">Formspree processes your feedback and may receive technical information about the submission. Please leave out grades, student IDs, and other sensitive information.</p>
+      </fieldset>
+      <p id="feedback-status" role="status" aria-atomic="true"></p>
+      <div class="dialog-actions">
+        <button class="button" type="button" id="feedback-close">Close</button>
+        <button class="button primary" type="submit" id="feedback-submit">Send feedback</button>
+      </div>
+    </form>
   </dialog>
   <dialog id="subject-dialog" aria-labelledby="subject-dialog-title">
     <form id="subject-form">

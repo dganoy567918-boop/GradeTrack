@@ -23,6 +23,7 @@ GradeTrack is a static application written in HTML, CSS, and plain JavaScript. E
 - Scores, settings, simulations, and estimates live in page memory and clear on refresh or close. Get explicit approval before introducing persistence, cloud sync, a database, or personal data collection. Avoid unnecessary tracking, analytics, and cookies.
 - Keep assessments, categories, weights, grading base, passing target, equivalency edits, and projections independent for each subject. Calculus 1 is a sample. New subjects start with Base 15, a 75% passing target, 35% exams, 35% final exam, 10% quizzes/assignments/plates, and 20% boardwork/seatwork/oral recitation. Use the active subject's settings in every calculation.
 - Update routine assessment results and final exam targets when inputs are sufficient. Identify the missing score, total, category assumption, or invalid setting when a result cannot be calculated.
+- **Help → Send Feedback** submits to Formspree through `dist/feedback.js`. Keep submissions anonymous by default, with an optional reply email. Send only the feedback fields and spam check. Keep grades and other worksheet data out of automatic submissions. Preserve the privacy notice about technical request data, accessible submission states, and manual retry with the draft intact.
 
 ## Grading rules
 
@@ -70,5 +71,3 @@ For a major redesign, inspect the existing workflow and identify specific usabil
 ## Ideas awaiting a separate request
 
 Tester feedback points to fewer clicks, clearer exam inputs and instructions, and more visible final exam targets. Investigate the actual workflow before changing it. Other proposals include PWA installation and offline caching for hosted visits, Google Play distribution, more university presets, advanced analytics, and expanded accessibility features. The bundled calculator already supports local offline use. Implement a proposal only when requested.
-
-Formspree is the preferred option for a future feedback form. If requested, support anonymous bug reports, suggestions, and usability feedback, with an optional reply email, accessible success and error states, and spam protection. Explain that Formspree may process technical submission data. Send only the fields the student chooses to submit, keep grades out of automatic attachments, and avoid adding a database solely for feedback.

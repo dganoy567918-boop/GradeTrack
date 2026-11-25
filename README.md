@@ -36,6 +36,14 @@ Open **Plan ahead** to try different scores or find the score you need on the fi
 
 Subjects, scores, settings, and simulations live in temporary memory. Refreshing or closing the page clears them. The application does not send scores to a server or store them on the device.
 
+## Feedback
+
+Open **Help → Send Feedback**, choose a category, and enter a message of up to 2,000 characters. A feature and reply email are optional. Feedback needs an internet connection. If submission fails, the draft stays available in the same tab for a manual retry.
+
+The form action in `dist/index.html` points to `https://formspree.io/f/xbgowabv`, the public endpoint for **GradeTrack Feedback**. The submission code in `dist/feedback.js` sends the chosen fields and Formspree’s hidden `_gotcha` spam check. GradeTrack never automatically attaches worksheet data. Formspree may receive technical request information. Leave grades, student IDs, and other sensitive information out of the message.
+
+To verify receipt, sign in to Formspree, open **GradeTrack Feedback → Submissions**, and find the message by its text and submission time. Check the spam folder if needed. The in-app confirmation means Formspree accepted the request. To verify email notifications separately, check the form’s notification recipient and the recipient’s inbox or spam folder. GradeTrack needs no API key or backend setup.
+
 ## Verify the calculation engine
 
 Run `node --test` from the project folder. The tests load the same calculation scripts used by the app. Node.js is only used for testing.

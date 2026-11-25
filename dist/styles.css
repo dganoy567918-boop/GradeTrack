@@ -39,11 +39,11 @@ body {
   background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.45;
 }
 #main { flex: 1 0 auto; }
-button, input, select { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .55; }
 a { color: var(--maroon); }
-button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible {
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible {
   outline: 2px solid var(--maroon);
   outline-offset: 3px;
 }
@@ -252,7 +252,7 @@ details > summary { cursor: pointer; }
 
 .field { min-width: 0; }
 .field > label:not(.sr-only), dialog label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: .3rem; }
-input:not([type="checkbox"]), select {
+input:not([type="checkbox"]), select, textarea {
   width: 100%; min-width: 0; min-height: 2.35rem; background-color: var(--white);
   border: 1px solid var(--input-rule); border-radius: .25rem; line-height: 1.25; padding: .35rem .45rem;
 }
@@ -330,6 +330,30 @@ dialog::backdrop { background: #29151db3; }
 dialog h2 { margin-bottom: .9rem; }
 dialog input { min-height: 2.75rem !important; }
 .dialog-actions { display: flex; justify-content: end; gap: .6rem; margin-top: 1rem; }
+
+.feedback-dialog {
+  width: min(36rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem);
+  padding: 0; overflow: auto; overscroll-behavior: contain;
+}
+.feedback-dialog [hidden] { display: none; }
+.feedback-header { background: var(--maroon); color: var(--white); padding: 1rem 1.25rem; }
+.feedback-header h2 { margin: 0; }
+#feedback-form { padding: 1.15rem 1.25rem; }
+#feedback-fields { display: grid; gap: 1rem; margin: 0; border: 0; padding: 0; min-width: 0; }
+#feedback-fields[hidden] { display: none; }
+.feedback-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.feedback-dialog select { min-height: 2.75rem; }
+.feedback-dialog textarea { display: block; resize: vertical; min-height: 5.5rem; padding: .55rem; }
+#feedback-count, #feedback-privacy { color: var(--muted); font-size: .875rem; }
+#feedback-count { text-align: end; margin-top: .25rem; }
+#feedback-privacy { border-left: 3px solid var(--rose-dark); padding-left: .65rem; }
+#feedback-status:not(:empty) { padding: .65rem .8rem; border-radius: .25rem; background: var(--paper); }
+#feedback-fields:not([hidden]) + #feedback-status:not(:empty) { margin-top: 1rem; }
+#feedback-status[data-state="error"] { color: var(--error); background: var(--rose); }
+#feedback-status[data-state="success"] { color: var(--green); background: var(--green-bg); }
+@media (max-width: 36rem) {
+  .feedback-choices { grid-template-columns: 1fr; }
+}
 
 .grade-reveal-dialog [hidden] { display: none; }
 .reveal-sound-option {
@@ -444,7 +468,7 @@ dialog input { min-height: 2.75rem !important; }
   .reveal-countdown-progress { display: none; }
 }
 
-body:has(.welcome[open], .tutorial-dialog[open], .grade-reveal-dialog[open]) { overflow: hidden; }
+body:has(.welcome[open], .tutorial-dialog[open], .grade-reveal-dialog[open], .feedback-dialog[open]) { overflow: hidden; }
 body:has(.tutorial-dialog[open])::after {
   content: ""; display: block; flex: none; height: var(--tutorial-scroll-room, 0px);
 }
