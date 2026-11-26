@@ -40,7 +40,7 @@
       scales: Object.fromEntries(scalePresets.map(({ id }) => [id, presetScale(id)])),
       revealEstimates: {},
       revealedGradeKey: null,
-      revealedScenarioKey: null,
+      revealedScenario: null,
       trials: {}, useZero: false, prediction: { rowId: "", total: null, expected: "", uniform: false, count: "", perQuestion: "" },
     };
   }

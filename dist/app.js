@@ -66,7 +66,7 @@
       title: "Read your results",
       view: "scores",
       target: ".assessment-grade",
-      copy: "Each assessment shows its own grade. Once all weighted scores or estimates are complete, GradeTrack will ask you to <strong>Reveal final grade</strong>.",
+      copy: "Each assessment shows its own grade. Once all weighted scores or estimates are complete, choose <strong>Reveal final grade</strong>.",
     },
     {
       title: "Set up a subject",
@@ -265,14 +265,15 @@
         <section class="panel compact-panel score-predictor" aria-label="Final exam target">
           <div id="prediction-results"></div>
           ${numeric({ id: "predict-total", label: "Total final exam points", value: predictionSetup(subject).options.total, group: "predict", key: "total" })}
+          <p class="panel-note" id="predict-total-source"></p>
           ${button("view", "Complete assumptions", { id: "score-prediction-assumptions", data: ' data-view="predictor"', className: "small" })}
         </section>
-        <section id="recorded-overview" class="recorded-overview" aria-label="Final grade reveal" hidden></section>
-        <section id="score-reveal-estimates" class="panel score-reveal-estimates" aria-labelledby="score-estimates-title" hidden></section>
       </div>
       <div class="score-entry">
         ${first ? scoreCategory(first, true) : '<p class="panel panel-body">Add a category in Grading settings to start entering scores.</p>'}
         ${other.length ? `<div class="score-extra">${other.map(category => scoreCategory(category)).join("")}</div>` : ""}
+        <section id="score-reveal-estimates" class="panel score-reveal-estimates" aria-labelledby="score-estimates-title" hidden></section>
+        <section id="recorded-overview" class="recorded-overview" aria-labelledby="score-reveal-title" hidden></section>
       </div>
       <details class="panel course-breakdown" data-score-disclosure="course-${subject.id}"${scoreDisclosures.get(`course-${subject.id}`) ? " open" : ""}>
         <summary>Course breakdown</summary>
@@ -291,11 +292,35 @@
   }
 
   function scoreRevealMarkup(reveal) {
-    if (reveal.settingsIssue) return `<header><h2>Check grading settings</h2></header>
-      <p class="grade-note">${reveal.settingsIssue}</p>
+    if (!canShowGradeReveal) return "";
+    const title = reveal.ready && reveal.estimates.length ? "Projected final grade" : "Final course grade";
+    const header = `<header><h2 id="score-reveal-title">${title}</h2></header>`;
+    if (reveal.settingsIssue) return `${header}<p class="grade-note">${reveal.settingsIssue}</p>
       ${button("view", "Review grading settings", { className: "reveal-launch", data: ' data-view="settings"' })}`;
-    if (!canShowGradeReveal || !reveal.ready) return "";
-    return `<header><h2>${reveal.estimates.length ? "Projected final grade" : "Final course grade"}</h2></header>
+    if (!reveal.ready) {
+      const { category, row } = reveal.missingScore ?? {};
+      let guide, target;
+      if (row) {
+        const key = row.errors.total ? "total" : "earned";
+        const field = category.mode === "contribution" ? "weighted points earned"
+          : assessmentScoreLabels(category)[key === "earned" ? "score" : "total"].toLowerCase();
+        const assessment = category.rows.find(item => item.id === row.id);
+        guide = `Check the ${field} for ${nameOf(assessment, "this assessment")} in ${nameOf(category, "this category")}.`;
+        target = `#actual-${row.id}-${key}`;
+      } else if (category) {
+        guide = `Add an assessment in ${nameOf(category, "this category")}.`;
+        target = `[data-action='add-row'][data-category='${category.id}']`;
+      } else {
+        const entry = reveal.estimates.find(item => item.estimate === null);
+        guide = `Complete the scores for ${nameOf(entry.category, "this category")} or enter a whole-category estimate.`;
+        target = `#reveal-estimate-${entry.category.id}`;
+      }
+      return `${header}<p class="grade-note">${esc(guide)}</p>
+        ${button("focus-reveal-input", row ? "Go to field" : category ? "Go to category" : "Go to estimate", {
+          className: "reveal-launch", data: ` data-focus="${target}"`,
+        })}`;
+    }
+    return `${header}${reveal.revealed ? "" : '<p class="grade-note">Your grade is ready to reveal.</p>'}
       ${button("open-grade-reveal", reveal.revealed ? "View final grade" : "Reveal final grade", {
         id: "reveal-submit", className: "reveal-launch", data: ' aria-haspopup="dialog"',
       })}`;
@@ -344,7 +369,7 @@
   }
 
   function writeScores(result, subject, reveal) {
-    const hideFinalResult = canShowGradeReveal && reveal.complete;
+    const hideFinalResult = reveal.complete;
     const overview = $("#recorded-overview");
     const markup = scoreRevealMarkup(reveal);
     overview.innerHTML = markup;
@@ -525,46 +550,50 @@
     </div>`;
   }
 
-  function scenarioKey(subject, result) {
+  function resultKey(subject, result, estimates = new Map()) {
     return JSON.stringify([
       result.base, result.target, subject.scaleEnabled ? model.activeScale(subject) : null,
       model.activeCategories(subject).flatMap((category, index) => {
         const effective = result.categories[index];
         return effective.weight > 0 ? [[category.id, category.mode, effective.weight,
-          effective.rows.map(row => [row.id, row.earned, row.total])]] : [];
+          estimates.has(category.id) ? estimates.get(category.id) : effective.rows.map(row => [row.id, row.earned, row.total])]] : [];
       }),
     ]);
   }
 
+  function scenarioRevealed(subject, key) {
+    return subject.revealedGradeKey === key || subject.revealedScenario?.key === key;
+  }
+
   function scenarioRevealMarkup(subject, result) {
-    const revealed = subject.revealedScenarioKey === scenarioKey(subject, result);
+    const revealed = scenarioRevealed(subject, resultKey(subject, result));
     return `<p>${revealed ? "This scenario has been revealed." : "Your projected final grade is ready to reveal."}</p>
       ${button("reveal-scenario", revealed ? "View projected grade" : "Reveal projected grade", { data: ' aria-haspopup="dialog"', className: "primary" })}`;
   }
 
-  function projectionMarkup(result, recorded, subject, changed) {
+  function projectionMarkup(result, recorded, subject, changed, reveal) {
     const pending = !result.weights.valid ? "Category weights must total 100%."
       : result.base === null ? "Enter a valid grading base in Grading settings."
       : "Enter expected scores for the remaining weighted assessments.";
     const note = result.course === null ? pending
       : result.target === null ? "Set a passing threshold to classify this projection."
         : grading.meets(result.course, result.target) ? "Passing projection" : "Below-passing projection";
-    if (canShowGradeReveal && result.course !== null && result.target === null) {
+    if (result.course !== null && result.target === null) {
       return "<h2>Projected course grade</h2><p>Set a valid passing threshold in Grading settings to reveal this scenario.</p>";
     }
-    if (canShowGradeReveal && result.course !== null && result.target !== null
-      && subject.revealedScenarioKey !== scenarioKey(subject, result)) {
+    if (result.course !== null && result.target !== null
+      && !scenarioRevealed(subject, resultKey(subject, result))) {
       return `<h2>Projected course grade</h2>${scenarioRevealMarkup(subject, result)}`;
     }
     return `<h2>Projected course grade</h2>
       <div class="projection-grade"><strong>${percent(result.course)}</strong>${bandMarkup(result.course, subject)}</div>
       <p>${note}</p>
       <dl class="summary-list">
-        <div><dt>Current recorded grade</dt><dd>${percent(recorded.current)}</dd></div>
+        <div><dt>Current recorded grade</dt><dd>${reveal.complete && !reveal.revealed ? "Reveal in Scores" : percent(recorded.current)}</dd></div>
         <div><dt>Passing target</dt><dd>${result.target === null ? "—" : `${compact(result.target)}%`}</dd></div>
         ${changed ? "" : '<div><dt>Hypothetical scores</dt><dd>None entered</dd></div>'}
       </dl>
-      ${canShowGradeReveal && result.course !== null && result.target !== null ? scenarioRevealMarkup(subject, result) : ""}`;
+      ${result.course !== null && result.target !== null ? scenarioRevealMarkup(subject, result) : ""}`;
   }
 
   function predictionSetup(subject) {
@@ -573,17 +602,35 @@
       .flatMap(category => category.rows.map(row => ({ row, category })));
     const chosen = selectable.find(item => item.row.id === subject.prediction.rowId)
       ?? selectable.find(item => item.category.kind === "final");
-    const total = subject.prediction.total ?? subject.trials[chosen?.row.id]?.total ?? chosen?.row.total ?? "";
-    return { selectable, options: { ...subject.prediction, rowId: chosen?.row.id ?? "", total } };
+    const custom = subject.prediction.total;
+    const trial = subject.trials[chosen?.row.id]?.total;
+    const total = custom ?? trial ?? chosen?.row.total ?? "";
+    const source = !total ? "Enter the total points on the final." : custom != null ? "Using your custom prediction total."
+      : trial != null ? "Using the simulated final exam total." : "Using the recorded final exam total.";
+    return { selectable, source, options: { ...subject.prediction, rowId: chosen?.row.id ?? "", total } };
   }
 
+  function syncPredictionTotal(subject) {
+    const input = $("#predict-total");
+    const { source, options } = predictionSetup(subject);
+    if (document.activeElement !== input && input.value !== String(options.total)) input.value = options.total;
+    setText($("#predict-total-source"), source);
+    input.setAttribute("aria-describedby", "predict-total-error predict-total-source");
+  }
+
+  document.addEventListener("focusout", event => {
+    if (event.target.id === "predict-total" && current().prediction.total == null) {
+      event.target.value = predictionSetup(current()).options.total;
+    }
+  });
+
   function revealSetup(subject, config, recorded) {
-    let missingScores = false;
+    let missingScore = null;
     const estimates = config.categories.flatMap((category, index) => {
       const { weight, rows, completed } = recorded.categories[index];
       if (!(weight > 0) || (rows.length > 0 && completed === rows.length)) return [];
       if (category.kind !== "other") {
-        missingScores = true;
+        missingScore ??= { category, row: rows.find(row => !row.valid) };
         return [];
       }
       const input = subject.revealEstimates[category.id] ?? "";
@@ -592,38 +639,19 @@
     const settingsIssue = !recorded.weights.valid ? "Category weights must total 100%."
       : recorded.base === null ? "Enter a grading base from 0 to 100."
       : recorded.target === null ? "Enter a passing threshold from 0 to 100." : "";
-    const complete = recorded.weights.valid && recorded.base !== null && !missingScores
+    const complete = recorded.weights.valid && recorded.base !== null && !missingScore
       && estimates.every(entry => entry.estimate !== null);
     const ready = complete && !settingsIssue;
     const estimateValues = new Map(estimates.map(entry => [entry.category.id, entry.estimate]));
     // Only inputs used for this result can invalidate it. Recorded rows that are
     // covered by a whole-category estimate and categories with zero weight are excluded.
-    const key = ready ? JSON.stringify([
-      recorded.base, recorded.target, subject.scaleEnabled ? model.activeScale(subject) : null,
-      config.categories.flatMap((category, index) => {
-        const { weight, rows } = recorded.categories[index];
-        return weight > 0 ? [[category.id, category.mode, weight, estimateValues.has(category.id)
-          ? estimateValues.get(category.id) : rows.map(row => [row.id, row.earned, row.total])]] : [];
-      }),
-    ]) : null;
+    const key = ready ? resultKey(subject, recorded, estimateValues) : null;
     return {
-      complete, ready, key,
-      estimates: recorded.weights.valid && !missingScores ? estimates : [],
+      complete, ready, key, missingScore,
+      estimates: recorded.weights.valid && !missingScore ? estimates : [],
       settingsIssue,
       revealed: ready && subject.revealedGradeKey === key,
     };
-  }
-
-  function gradeRevealState(subject) {
-    const config = calculations(subject);
-    return revealSetup(subject, config, calculator.evaluate(config));
-  }
-
-  function openRequiredGradeReveal(origin, reveal = gradeRevealState(current())) {
-    if (!canShowGradeReveal || tutorialOrigin || !reveal.ready || reveal.revealed) return false;
-    if (view === "scores") openGradeReveal(current(), origin);
-    else navigate("scores");
-    return true;
   }
 
   function writeScoreEstimates(estimates) {
@@ -674,13 +702,13 @@
     const config = calculations(subject);
     const result = scenarioResult(subject);
     if (!canShowGradeReveal || gradeRevealDialog.open || result.course === null || result.target === null) return;
-    const key = scenarioKey(subject, result);
-    presentGradeReveal(subject, config, result, key, true, origin, subject.revealedScenarioKey === key, true);
+    const key = resultKey(subject, result);
+    presentGradeReveal(subject, config, result, key, true, origin, scenarioRevealed(subject, key), true);
   }
 
-  function scenarioResult(subject) {
+  function scenarioResult(subject, source = view) {
     const { options } = predictionSetup(subject);
-    const trials = view === "simulation" ? subject.trials : {
+    const trials = source === "simulation" ? subject.trials : {
       ...subject.trials, [options.rowId]: { earned: options.expected, total: options.total },
     };
     return calculator.evaluate(calculations(subject), trials, subject.useZero);
@@ -698,18 +726,13 @@
     announce("");
     setText($("#grade-reveal-title"), scenario ? "Projected final grade ready" : "Final grade ready");
     setText($("#grade-reveal-back"), scenario ? (view === "simulation" ? "Back to simulation" : "Back to prediction") : "Back to scores");
-    setGradeRevealStage("ready");
     gradeRevealDialog.showModal();
     if (revealed) showGradeReveal();
-    else {
-      if (navigator.userActivation?.isActive) revealAudio?.unlock();
-      $("#grade-reveal-start").focus();
-    }
+    else startGradeReveal();
   }
 
   function setGradeRevealStage(stage) {
     gradeRevealStage = stage;
-    $("#grade-reveal-ready").hidden = $("#grade-reveal-start").hidden = stage !== "ready";
     $("#grade-reveal-wait").hidden = stage !== "countdown";
     $("#grade-reveal-result").hidden = $("#grade-reveal-details").hidden
       = $("#grade-reveal-back").hidden = stage !== "result";
@@ -717,7 +740,7 @@
   }
 
   function startGradeReveal() {
-    if (gradeRevealStage !== "ready" || !gradeRevealDialog.open) return;
+    if (gradeRevealStage !== "closed" || !gradeRevealDialog.open) return;
     revealAudio?.unlock();
     revealAudio?.prepareCelebration();
     setGradeRevealStage("countdown");
@@ -766,7 +789,7 @@
         revealTimer = setTimeout(runGradeRevealTimer, Math.max(1, nextSecond));
       }
     } catch {
-      showGradeReveal(true);
+      revealTimer = setTimeout(() => showGradeReveal(true), Math.max(0, revealDeadline - performance.now()));
     }
   }
 
@@ -795,12 +818,11 @@
   }
 
   function showGradeReveal(fallback = false) {
-    if (!gradeRevealDialog.open || !["ready", "countdown"].includes(gradeRevealStage)) return;
+    if (!gradeRevealDialog.open || !["closed", "countdown"].includes(gradeRevealStage)) return;
     clearTimeout(revealTimer);
     cancelAnimationFrame(revealFrame);
     const { subject, grade, target, estimated, key, scenario } = gradeRevealSnapshot;
-    const revealedKey = scenario ? "revealedScenarioKey" : "revealedGradeKey";
-    const firstReveal = subject[revealedKey] !== key;
+    const firstReveal = scenario ? !scenarioRevealed(subject, key) : subject.revealedGradeKey !== key;
     const { passing, gradeText, targetText, margin } = revealMetrics(grade, target);
     const outcome = passing ? (estimated ? "Projected pass" : "Passed")
       : (estimated ? "Projected below passing" : "Below passing");
@@ -833,7 +855,8 @@
       revealAudio?.stop();
     }
     setText($("#grade-reveal-title"), estimated ? "Your projected final course grade" : "Your final course grade");
-    subject[revealedKey] = key;
+    if (scenario && firstReveal) subject.revealedScenario = { key, source: view };
+    if (!scenario) subject.revealedGradeKey = key;
     setGradeRevealStage("result");
     if (!scenario) setText($("#reveal-submit"), "View final grade");
     $("#grade-reveal-outcome").focus({ preventScroll: true });
@@ -932,7 +955,7 @@
             <p>Recorded scores are included. Add estimates for any remaining assessments.</p></header>
           <div class="panel-body settings-group">
             <div class="form-grid">
-              ${field("total", "Total final exam points")}
+              <div>${field("total", "Total final exam points")}<p class="panel-note" id="predict-total-source"></p></div>
               ${field("expected", "Expected final exam score (optional)")}
             </div>
             <details class="prediction-options" data-score-disclosure="prediction-options-${subject.id}">
@@ -978,8 +1001,8 @@
     }, subject.useZero);
     return config.categories.filter(category => result.missing?.includes(category.id)).flatMap(category => {
       const rows = effective.categories.find(item => item.id === category.id).rows;
-      if (!rows.length) return [button("view", esc(nameOf(category, "Category")) + " needs an assessment", {
-        className: "text-button", data: ' data-view="settings"',
+      if (!rows.length) return [button("find-add-assessment", esc(nameOf(category, "Category")) + " needs an assessment", {
+        className: "text-button", data: ` data-id="${subject.id}" data-category="${category.id}"`,
       })];
       return rows.filter(row => !row.valid || row.adjusted === null).map(row => {
         const name = nameOf(category.rows.find(item => item.id === row.id), "Assessment");
@@ -1000,6 +1023,13 @@
       const needs = compactCard ? "" : predictionNeeds(subject, result);
       return `${heading}<p>${esc(result.reason)}</p>${summary}${needs ? `<div class="prediction-needs">${needs}</div>` : ""}`;
     }
+    const { options } = predictionSetup(subject);
+    const conditional = model.activeCategories(subject).some(category => Number(category.weight) > 0
+      && category.rows.some(row => {
+        const trial = subject.trials[row.id];
+        if (row.id === options.rowId) return subject.prediction.total == null && trial?.total != null;
+        return trial != null || (subject.useZero && row.earned === "");
+      }));
     const notes = {
       secured: "Your target is met even with zero points on the final, under these assumptions.",
       impossible: "The passing target is unreachable under these assumptions, even with full points on the final.",
@@ -1009,7 +1039,7 @@
       : minimum(result.minimum, result.total);
     const status = result.state === "impossible" ? "Unreachable" : `${score}<small> / ${esc(result.total)} pts</small>`;
     const expected = result.projectedExpected !== null ? scenarioResult(subject) : null;
-    return `${heading}<div class="projection-grade"><strong>${status}</strong></div><p>${notes[result.state]}</p>
+    return `${heading}<div class="projection-grade"><strong>${status}</strong></div><p>${notes[result.state]}${conditional ? " Based on your estimated scores." : ""}</p>
       ${result.correct == null ? "" : `<p>Minimum correct answers <strong>${result.correct}</strong> · Maximum mistakes <strong>${result.mistakes}</strong></p>`}
       ${compactCard ? "" : `<details class="prediction-details"><summary>Target calculation details</summary><dl class="summary-list">
         <div><dt>Required adjusted grade</dt><dd>${percent(result.adjusted)}</dd></div>
@@ -1026,7 +1056,7 @@
         const config = calculations(subject);
         const result = calculator.evaluate(config);
         const reveal = revealSetup(subject, config, result);
-        const grade = canShowGradeReveal && reveal.complete && !reveal.revealed ? "Reveal in Scores" : percent(result.current);
+        const grade = reveal.complete && !reveal.revealed ? "Reveal in Scores" : percent(result.current);
         return `<div class="compare-row">
           <div>${button("select-subject", esc(subject.name), { className: "text-button", data: ` data-id="${subject.id}"` })}
             <span class="compare-status">${result.complete ? "Complete" : "In progress"}</span></div>
@@ -1043,9 +1073,21 @@
     const subject = current();
     const config = calculations(subject);
     const recorded = calculator.evaluate(config);
+    const reveal = revealSetup(subject, config, recorded);
+    if (!reveal.revealed) subject.revealedGradeKey = null;
+    if (subject.revealedScenario) {
+      const scenario = scenarioResult(subject, subject.revealedScenario.source);
+      if (scenario.course === null || resultKey(subject, scenario) !== subject.revealedScenario.key) {
+        subject.revealedScenario = null;
+      }
+    }
+    if (isEditing) {
+      clearTimeout(announceTimer);
+      setText($("#announcer"), "");
+    }
+    if (view === "scores" || view === "predictor") syncPredictionTotal(subject);
     if (view === "scores") {
       const wasReady = Boolean($("#reveal-submit"));
-      const reveal = revealSetup(subject, config, recorded);
       writeScores(recorded, subject, reveal);
       const predicted = calculator.predict(config, predictionSetup(subject).options, subject.trials, subject.useZero);
       $("#prediction-results").innerHTML = predictionMarkup(predicted, subject, true);
@@ -1067,20 +1109,6 @@
     if (view === "settings") writeSettings(recorded, subject);
     if (view !== "simulation" && view !== "predictor") return;
 
-    const reveal = revealSetup(subject, config, recorded);
-    if (canShowGradeReveal && reveal.complete && !reveal.revealed) {
-      const summary = view === "simulation" ? "#projection-overview" : "#prediction-results";
-      $(summary).innerHTML = `<h2>Final grade reveal</h2><p>${reveal.settingsIssue || "Reveal your final grade in Scores to continue."}</p>
-        ${reveal.settingsIssue ? button("view", "Review grading settings", { data: ' data-view="settings"' })
-          : button("view", "Go to Scores", { data: ' data-view="scores"' })}`;
-      if (view === "simulation") {
-        $("#projection-details").replaceChildren();
-        $("#apply-trials").disabled = true;
-      }
-      announce("");
-      return;
-    }
-
     const trial = calculator.evaluate(config, subject.trials, subject.useZero);
     const changed = Object.keys(subject.trials).length > 0;
     const visibleTrials = trial.categories.flatMap(category => category.rows);
@@ -1090,12 +1118,12 @@
     }
 
     if (view === "simulation") {
-      $("#projection-overview").innerHTML = projectionMarkup(trial, recorded, subject, changed);
+      $("#projection-overview").innerHTML = projectionMarkup(trial, recorded, subject, changed, reveal);
       const ready = visibleTrials.filter(row => subject.trials[row.id]);
       const entered = calculator.evaluate(config, subject.trials).categories.flatMap(category => category.rows);
       $("#apply-trials").disabled = !ready.length || ready.some(row => !entered.find(item => item.id === row.id).valid);
-      const hiddenScenario = canShowGradeReveal && trial.course !== null
-        && (trial.target === null || subject.revealedScenarioKey !== scenarioKey(subject, trial));
+      const hiddenScenario = trial.course !== null
+        && (trial.target === null || !scenarioRevealed(subject, resultKey(subject, trial)));
       $("#projection-details").innerHTML = !hiddenScenario && trial.weights.valid && trial.weighted !== null ? `<section class="panel compact-panel">
         <h2>Scenario contributions</h2><dl class="summary-list">${config.categories.map((category, index) =>
           `<div><dt>${esc(nameOf(category, "Untitled category"))}</dt><dd>${contribution(trial.categories[index].contribution)}</dd></div>`).join("")}</dl>
@@ -1207,7 +1235,6 @@
     const launcher = origin.launcherId && document.getElementById(origin.launcherId);
     (launcher || $("#worksheet-title") || $("#main")).focus({ preventScroll: true });
     tutorialOrigin = null;
-    openRequiredGradeReveal();
   }
 
   function changeTutorialStep(offset) {
@@ -1248,18 +1275,16 @@
     for (const detail of document.querySelectorAll("details[data-score-disclosure]")) {
       if (scoreDisclosures.has(detail.dataset.scoreDisclosure)) detail.open = scoreDisclosures.get(detail.dataset.scoreDisclosure);
     }
-    const reveal = view === "compare" ? null : refresh();
+    announce("");
+    if (view !== "compare") refresh();
     if (focus) focusControl(focus);
-    if (view === "scores") openRequiredGradeReveal(undefined, reveal);
   }
 
   function navigate(next, focus = "") {
-    if (gradeRevealStage === "ready" || gradeRevealStage === "countdown") return;
+    if (gradeRevealStage === "countdown") return;
     closeGradeReveal();
-    const reveal = gradeRevealState(current());
-    const locked = canShowGradeReveal && !tutorialOrigin && reveal.ready && !reveal.revealed;
-    view = locked ? "scores" : next;
-    render(locked ? "" : focus || (next === "scores" || planningViews.includes(next) ? `#view-${next}` : ".view-title"));
+    view = next;
+    render(focus || (next === "scores" || planningViews.includes(next) ? `#view-${next}` : ".view-title"));
   }
 
   function selectSubject(id, focus = "#worksheet-title") {
@@ -1361,9 +1386,12 @@
       case "cancel-dialog": $("#subject-dialog").close(); break;
       case "open-grade-reveal": openGradeReveal(subject); break;
       case "reveal-scenario": openScenarioReveal(control); break;
+      case "find-add-assessment":
+        if (id === subject.id) navigate("scores", `[data-action="add-row"][data-category="${categoryId}"]`);
+        break;
       case "focus-assumption": focusControl(`#trial-${rowId}-${control.dataset.key}`); break;
+      case "focus-reveal-input": focusControl(control.dataset.focus); break;
       case "focus-prediction": focusControl("#prediction-results"); break;
-      case "start-grade-reveal": startGradeReveal(); break;
       case "open-grade-breakdown": openGradeBreakdown(); break;
       case "close-grade-breakdown": closeGradeBreakdown(); break;
       case "close-grade-reveal": closeGradeReveal(); break;
@@ -1419,15 +1447,7 @@
     }
   });
 
-  function isGradeInput(control) {
-    return control.type === "number" && ["actual", "reveal-estimate", "setting", "category"].includes(control.dataset.group);
-  }
-
   document.addEventListener("keydown", event => {
-    if (event.key === "Enter" && isGradeInput(event.target) && openRequiredGradeReveal(event.target)) {
-      event.preventDefault();
-      return;
-    }
     if (event.key !== "Escape") return;
     const options = event.target.closest(".action-disclosure[open]");
     if (!options) return;
@@ -1454,7 +1474,7 @@
       case "reveal-estimate": subject.revealEstimates[categoryId] = value; break;
       case "predict":
         subject.prediction.rowId = predictionSetup(subject).options.rowId;
-        subject.prediction[key] = value;
+        subject.prediction[key] = key === "total" && value === "" ? null : value;
         break;
       case "row-name": {
         const category = subject.categories.find(item => item.id === categoryId);
@@ -1489,10 +1509,6 @@
     const { group, key, category: categoryId } = control.dataset;
     const subject = current();
     if (control.id === "subject-switch") return selectSubject(control.value, "#subject-switch");
-    if (isGradeInput(control)) {
-      openRequiredGradeReveal(control);
-      return;
-    }
     if (!control.matches("select, [type=checkbox]")) return;
     if (group === "category") subject.categories.find(item => item.id === categoryId)[key] = control.value;
     else if (group === "combined") {
@@ -1515,7 +1531,7 @@
       }
       render(`[data-group="predict"][data-key="${key}"]`);
     }
-    if (["category", "combined", "scale-toggle"].includes(group)) openRequiredGradeReveal(control);
+    if (group === "category") refresh(true);
   });
 
   render();

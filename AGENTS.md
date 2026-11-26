@@ -48,7 +48,7 @@ Cover missing and invalid scores, recorded zeros, different bases, unequal exam 
 
 ## Signature reveal
 
-- When all required scores or eligible coursework estimates are available, present the reveal dialog. Keep the overall result behind **Reveal final grade**, including when switching to Plan ahead or Compare subjects. Label a fully recorded result as a final grade and an estimate or simulation as projected.
+- When all required scores or eligible coursework estimates are available, offer the reveal button on Scores and open the dialog when the student activates it. Keep the overall result behind **Reveal final grade**, including when switching to Plan ahead or Compare subjects. Label a fully recorded result as a final grade and an estimate or simulation as projected.
 - On activation, show **3 → 2 → 1** over approximately three seconds, then reveal automatically. Keep focus inside the dialog. During the countdown, suppress Escape and backdrop dismissal, hide Skip and Close actions, and block bypass via in-app navigation. Scope this behavior to the app and leave browser and operating-system controls available.
 - Guard against duplicate timers and repeated activation. Respect reduced motion while keeping the countdown duration. If the animation or timer fails, show the result and provide a working exit.
 - Show the percentage, pass status, active threshold, margin above or below it, and enabled grade equivalency. Restore dismissal and focus, with **View grade breakdown** and **Back to scores** available. Reopening the same revealed result should go straight to it.

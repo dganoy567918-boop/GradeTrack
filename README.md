@@ -29,7 +29,7 @@ Scores also shows a **Final exam target** card. Enter the final’s total points
 
 Exam categories show their recorded average beside the entries. Longer categories include an add-assessment shortcut above their rows. **Subject options** also offers Rename and Remove, with confirmation before deleting a subject.
 
-Completed simulations and expected-final scenarios use **Reveal projected grade** and the three-second countdown. Changing values used by a revealed scenario requires a fresh reveal. Trial scores stay separate from records until **Apply to recorded scores** is confirmed.
+Once the required scores or coursework estimates are complete, choose **Reveal final grade** on Scores to start the three-second countdown. Editing a score updates the worksheet immediately. Completed simulations and expected-final scenarios use **Reveal projected grade** and the three-second countdown. An exact match to a revealed recorded result in the same subject opens immediately. Changing a value used for the result requires a fresh reveal. Trial scores stay separate from records until **Apply to recorded scores** is confirmed.
 
 ## How grades are calculated
 

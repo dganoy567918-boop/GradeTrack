@@ -247,7 +247,7 @@ details > summary { cursor: pointer; }
 .direct-cap { color: var(--muted); align-self: center; }
 
 .recorded-overview {
-  padding: 1rem 1.125rem .9rem; min-width: 0; border-radius: .375rem;
+  padding: 1rem 1.125rem .9rem; min-width: 0; border-radius: .375rem; overflow-wrap: anywhere;
   color: var(--white); background: var(--maroon); border: 1px solid var(--maroon-dark);
 }
 .recorded-overview header h2 { font-size: 1.6rem; }
@@ -395,7 +395,6 @@ dialog input { min-height: 2.75rem !important; }
 }
 .grade-reveal-header { padding: 1rem 1.2rem; background: var(--maroon); color: var(--white); }
 .grade-reveal-header h2 { margin: 0; font-size: clamp(1.5rem, 5vw, 1.9rem); }
-.grade-reveal-ready { padding: 1.5rem 1.2rem; }
 .grade-reveal-wait, .grade-reveal-result {
   min-height: 12rem; padding: 1.15rem 1.2rem; display: grid; justify-items: center; align-content: center; gap: .5rem;
 }
