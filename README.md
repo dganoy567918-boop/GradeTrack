@@ -25,6 +25,12 @@ The starter weights are 35% **Exams**, 35% **Final Exam**, 10% **Quizzes, Assign
 
 Open **Plan ahead** to try different scores or find the score you need on the final. **Compare subjects** is under **Subject options**.
 
+Scores also shows a **Final exam target** card. Enter the final’s total points to see the required score as soon as the other recorded scores or explicit assumptions are sufficient. **Complete assumptions** opens the missing entries directly. Recorded assessments remain available under **Review recorded scores**, and question weighting and alternative final-assessment selection are under **Advanced prediction options**.
+
+Exam categories show their recorded average beside the entries. Longer categories include an add-assessment shortcut above their rows. **Subject options** also offers Rename and Remove, with confirmation before deleting a subject.
+
+Completed simulations and expected-final scenarios use **Reveal projected grade** and the three-second countdown. Changing values used by a revealed scenario requires a fresh reveal. Trial scores stay separate from records until **Apply to recorded scores** is confirmed.
+
 ## How grades are calculated
 
 - Each score uses `Base + (100 - Base) x Score / Total points`. Equal-weight categories average the adjusted scores. Points-weighted categories weight each adjusted score by its total points.
