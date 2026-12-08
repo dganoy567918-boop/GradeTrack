@@ -154,23 +154,30 @@
     }
     const pending = (reason, extra = {}) => ({ state: "pending", reason, errors, ...extra });
     if (!category || category.mode === "contribution") return pending("Choose a final assessment in Grading settings or from the list.");
-    if (total === null || total <= 0) return pending("Enter the total final exam points.");
+    if (errors.total) return pending(errors.total);
+    // A unit interval represents the raw ratio when the row's weight is independent of its total.
+    const unit = total ?? 1;
 
-    const at = earned => evaluate(subject, { ...trials, [options.rowId]: { earned, total } }, useZero);
+    const at = earned => evaluate(subject, { ...trials, [options.rowId]: { earned, total: unit } }, useZero);
     const low = at(0);
-    const high = at(total);
+    const high = at(unit);
     if (low.base === null || low.target === null || !low.weights.valid) {
       return pending("Enter valid grading settings and make sure category weights total 100%.");
     }
     if (!low.complete) {
       const missing = low.categories.filter(item => item.weight > 0 && !item.complete);
-      return pending("Complete the remaining assessment assumptions to calculate your target.", { missing: missing.map(item => item.id) });
+      return pending("Complete the remaining assessment assumptions to calculate your target.", {
+        missing: missing.map(item => item.id), missingRows: missing.flatMap(item => item.rows.filter(row => !row.valid)),
+      });
     }
 
-    const projectedExpected = expected !== null && !errors.expected ? at(expected).course : null;
+    if (total === null && category.mode === "points" && category.rows.length > 1) {
+      return pending("Enter the final exam total in Plan Ahead. Its points determine its share of this category.");
+    }
+    const projectedExpected = total !== null && expected !== null && !errors.expected ? at(expected).course : null;
     const info = { low: low.course, high: high.course, total, target: low.target, errors, projectedExpected };
     if (meets(low.course, low.target)) {
-      return { ...info, state: "secured", adjusted: low.base, raw: 0, minimum: 0,
+      return { ...info, state: "secured", adjusted: low.base, raw: 0, minimum: total === null ? null : 0,
         projected: low.course, correct: question.count ? 0 : null, mistakes: question.count ?? null };
     }
 
@@ -178,12 +185,15 @@
     const ratio = gain > 0 ? (low.target - low.course) / gain : null;
     const adjusted = ratio === null ? null : low.base + (100 - low.base) * ratio;
     const raw = ratio === null ? null : ratio * 100;
-    const minimum = ratio === null ? null : ratio * total;
+    const minimum = ratio === null || total === null ? null : ratio * total;
     if (!meets(high.course, low.target)) {
       return { ...info, state: "impossible", adjusted: Number.isFinite(adjusted) ? adjusted : null,
         raw: Number.isFinite(raw) ? raw : null, minimum: Number.isFinite(minimum) ? minimum : null,
         projected: high.course, correct: null, mistakes: null };
     }
+
+    if (total === null) return { ...info, state: "reachable", raw: Math.min(raw, 100),
+      adjusted: Math.min(adjusted, 100), minimum: null, minimumAttainable: null, correct: null, mistakes: null };
 
     let correct = null;
     if (question.count) {

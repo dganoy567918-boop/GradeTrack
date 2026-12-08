@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#701c32">
+  <meta name="theme-color" content="#721c35">
   <meta name="description" content="Calculate, compare, and plan your university grades in one private workspace.">
   <title>GradeTrack · University Grade Calculator</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
   <script defer src="grading.js"></script>
   <script defer src="calculator.js"></script>
@@ -96,7 +97,7 @@
         finishWelcome("scores");
       });
 
-      if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      if (window.matchMedia?.("(prefers-reduced-motion: no-preference)")?.matches) {
         const credit = welcome.querySelector(".welcome-credit");
         function settleAnimation() {
           welcome.classList.remove("is-animating");
@@ -117,20 +118,26 @@
         <img src="favicon.svg" width="34" height="34" alt="">
         <span>GradeTrack</span>
       </div>
-      <details class="action-disclosure help-options" id="help-options" hidden>
-        <summary class="button" id="help-toggle">Help</summary>
-        <div class="action-panel">
-          <button class="button" type="button" id="tutorial-launch" data-action="start-tutorial" aria-haspopup="dialog" hidden>Guided tutorial</button>
-          <button class="button" type="button" data-action="sample">Load sample</button>
-          <button class="button" type="button" id="feedback-launch" aria-haspopup="dialog" hidden>Send Feedback</button>
-          <label class="reveal-sound-option">
-            <input type="checkbox" id="reveal-sound" autocomplete="off" checked>
-            <span>Sound effects</span>
-            <span id="reveal-sound-state" aria-hidden="true">On</span>
-          </label>
-          <p>Scores reset when you refresh or close this page.</p>
-        </div>
-      </details>
+      <div class="header-actions">
+        <button class="button theme-toggle" type="button" id="theme-toggle" aria-label="Switch to dark mode">
+          <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.7 8.7 0 0 1 10 3.5 8.7 8.7 0 1 0 20.5 14Z"/></svg>
+          <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
+        <details class="action-disclosure help-options" id="help-options" hidden>
+          <summary class="button" id="help-toggle">Help</summary>
+          <div class="action-panel">
+            <button class="button" type="button" id="tutorial-launch" data-action="start-tutorial" aria-haspopup="dialog" hidden>Guided tutorial</button>
+            <button class="button" type="button" data-action="sample">Load sample</button>
+            <button class="button" type="button" id="feedback-launch" aria-haspopup="dialog" hidden>Send Feedback</button>
+            <label class="reveal-sound-option">
+              <input type="checkbox" id="reveal-sound" autocomplete="off" checked>
+              <span>Sound effects</span>
+              <span id="reveal-sound-state" aria-hidden="true">On</span>
+            </label>
+            <p>Scores reset when you refresh or close this page.</p>
+          </div>
+        </details>
+      </div>
     </div>
   </header>
   <main id="main" tabindex="-1">

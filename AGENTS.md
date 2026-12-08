@@ -21,7 +21,9 @@ GradeTrack is a static application written in HTML, CSS, and plain JavaScript. E
 
 - Keep the calculator usable immediately without an account. The welcome screen offers direct access to Scores and an optional tutorial. Help lets students revisit the tutorial or load the sample.
 - Scores, settings, simulations, and estimates live in page memory and clear on refresh or close. Get explicit approval before introducing persistence, cloud sync, a database, or personal data collection. Avoid unnecessary tracking, analytics, and cookies.
+- Only the appearance choice (light or dark) may be saved in localStorage under `gradetrack-theme`. Academic records and feedback drafts stay in page memory.
 - Keep assessments, categories, weights, grading base, passing target, equivalency edits, and projections independent for each subject. Calculus 1 is a sample. New subjects start with Base 15, a 75% passing target, 35% exams, 35% final exam, 10% quizzes/assignments/plates, and 20% boardwork/seatwork/oral recitation. Use the active subject's settings in every calculation.
+- On Scores, show actual assessments with final categories last. Place the adaptive target or reveal after the categories and coursework estimates. Use Plan ahead for trial scores and predictor controls.
 - Update routine assessment results and final exam targets when inputs are sufficient. Identify the missing score, total, category assumption, or invalid setting when a result cannot be calculated.
 - **Help → Send Feedback** submits to Formspree through `dist/feedback.js`. Keep submissions anonymous by default, with an optional reply email. Send only the feedback fields and spam check. Keep grades and other worksheet data out of automatic submissions. Preserve the privacy notice about technical request data, accessible submission states, and manual retry with the draft intact.
 
@@ -57,6 +59,8 @@ Cover missing and invalid scores, recorded zeros, different bases, unequal exam 
 ## Interface and accessibility
 
 Preserve the maroon identity, Source Sans 3 body text, and Barlow Condensed headings. Use clear hierarchy, consistent spacing, visible interaction states, and labels students recognize. Show pass status in words as well as color. Prefer semantic controls with accessible labels, associated errors, announced results, visible keyboard focus, usable touch targets, and adequate contrast. Check long category names, grade labels, and dialogs on small screens for overlap or horizontal scrolling.
+
+Use the centralized light and dark theme tokens in `dist/styles.css` for new components. Keep the icon-only theme button beside Help. Check contrast, focus, and responsive layouts in both themes.
 
 For a major redesign, inspect the existing workflow and identify specific usability problems. Present three distinct directions covering typography, colors, layout, and mood. Recommend one and get the owner's approval before implementing it. Check responsiveness and accessibility afterward. For small refinements, proceed within the requested scope. Use decorative effects, icons, gradients, shadows, and animation only when they serve the student's task or the established reveal experience.
 

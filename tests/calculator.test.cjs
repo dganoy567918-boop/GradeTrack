@@ -237,3 +237,38 @@ test("new subjects start with two separately weighted coursework categories", ()
   });
   close(calc.evaluate(subject).course, 79.94);
 });
+
+test("a raw target without a total agrees with a known total for independent row weights", () => {
+  const { config, final, trials } = setupSample();
+  const options = { rowId: final.id, total: "" };
+  for (const mode of ["equal", "points"]) {
+    config.categories[1].mode = mode;
+    const percentOnly = calc.predict(config, options, trials);
+    const known = calc.predict(config, { ...options, total: "37.5" }, trials);
+    assert.equal(percentOnly.state, "reachable");
+    assert.equal(percentOnly.total, null);
+    assert.equal(percentOnly.minimum, null);
+    close(percentOnly.raw, known.minimum / known.total * 100);
+    assert.equal(calc.predict(config, { ...options, total: "0" }, trials).state, "pending");
+  }
+  config.categories[1].rows.push(model.row("Second final", "8", "10"));
+  assert.match(calc.predict(config, options, trials).reason, /points determine its share/);
+  assert.equal(calc.predict(config, { ...options, total: "20" }, trials).state, "reachable");
+});
+
+test("presentation order preserves the sample result, prediction, IDs, and combined participation", () => {
+  const { config, final, trials } = setupSample();
+  const reordered = { ...config, categories: [config.categories[0], config.categories[2], config.categories[1]] };
+  close(calc.evaluate(reordered, trials).course, 75.7625);
+  const options = { rowId: final.id, total: 20 };
+  close(calc.predict(reordered, options, trials).minimum, calc.predict(config, options, trials).minimum);
+  assert.deepEqual(calc.evaluate(config, trials).categories.map(c => c.id), config.categories.map(c => c.id));
+});
+
+test("percentage-only targets distinguish secured, impossible and missing coursework", () => {
+  const { config, final, trials } = setupSample();
+  const options = { rowId: final.id, total: "" };
+  assert.equal(calc.predict({ ...config, target: "50" }, options, trials).state, "secured");
+  assert.equal(calc.predict({ ...config, target: "100" }, options, trials).state, "impossible");
+  assert.ok(calc.predict(config, options).missingRows.length > 0);
+});

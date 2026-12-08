@@ -5,6 +5,8 @@ const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 const url = pathToFileURL(path.resolve(__dirname, "../dist/index.html")).href;
 
+const { checkThemes, checkPreferenceFallbacks, capture } = require("./theme-workflows.cjs");
+
 async function check(browser, width) {
   const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: width === 320 ? "reduce" : "no-preference" });
   page.setDefaultTimeout(6000);
@@ -24,9 +26,8 @@ async function check(browser, width) {
     await click('#subject-tools [data-view="' + dest + '"]');
   };
   const record = async () => {
-    const cats = el(".score-category");
-    for (const [i, score] of ["8", "6", "9", "7"].entries()) {
-      const category = cats.nth(i);
+    for (const [name, score] of [["Exam 1", "8"], ["Coursework 1", "9"], ["Participation 1", "7"], ["Final Exam", "6"]]) {
+      const category = el(".score-category").filter({ has: page.getByLabel("Assessment name for " + name, { exact: true }) });
       if (!(await category.evaluate(c => c.open))) await category.locator(":scope > summary").click();
       await category.locator('[data-key="total"]').fill("10");
       const field = category.locator('[data-key="earned"]');
@@ -45,6 +46,7 @@ async function check(browser, width) {
     await button.click();
     if (first) {
       await el("#grade-reveal-wait").waitFor();
+      if (width === 1280) await capture(page, "countdown");
       await page.keyboard.press("Escape");
       await page.keyboard.press("Tab");
       assert.equal(await active(), "grade-reveal-wait");
@@ -55,6 +57,7 @@ async function check(browser, width) {
     await el("#grade-reveal-value").waitFor();
     if (first) assert.ok(await page.evaluate(() => performance.now() - window.revealStarted >= 3000));
     const result = await text("#grade-reveal-value");
+    if (width === 1280) await capture(page, "reveal");
     await click("#grade-reveal-back");
     await closed();
     return result;
@@ -63,10 +66,21 @@ async function check(browser, width) {
     await page.goto(url);
     await click("#welcome-scores");
     const overview = el("#recorded-overview");
-    const targetBox = await el(".score-summary .score-predictor").boundingBox();
+    assert.equal(await el(".score-predictor, .score-summary, #predict-total").count(), 0);
+    const titles = await el(".score-category-name").allTextContents();
+    assert.deepEqual(titles.slice(0, 3), ["Exams", "Quizzes, Assignments, Plates", "Boardwork, Seatwork, Oral Recitation"]);
+    assert.match(titles[3], /^Final Exam/);
+    assert.ok(await el(".score-category-hint").isVisible());
+    for (const weight of await el(".score-category .weight-label").all()) {
+      assert.ok(await weight.evaluate(node => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getClientRects().length === 1;
+      }), "Category weight fits on one line");
+    }
+    const column = await el(".score-layout").boundingBox();
     const firstBox = await el(".score-category").first().boundingBox();
-    if (width <= 390) assert.ok(targetBox.y + targetBox.height <= firstBox.y);
-    else assert.ok(targetBox.x >= firstBox.x + firstBox.width);
+    assert.ok(Math.abs(firstBox.width - column.width) < 2);
     const guidance = overview.locator('[data-action="focus-reveal-input"]');
     assert.match(await overview.innerText(), /exam score for Exam 1/);
     assert.equal(await el("#reveal-submit").count(), 0);
@@ -85,9 +99,38 @@ async function check(browser, width) {
     assert.doesNotMatch(await overview.ariaSnapshot(), /76\.20%/);
     await fits();
     assert.match(await text(".category-progress"), /83.00%/);
+    const finalCategory = el(".score-category").filter({ has: el(".score-category-hint") });
+    const finalEarned = finalCategory.locator('[data-key="earned"]');
+    const finalTotal = finalCategory.locator('[data-key="total"]');
+    await finalEarned.fill("");
+    await finalTotal.fill("");
+    await action("show-target").click();
+    assert.match(await overview.innerText(), /% raw/);
+    assert.equal(await active(), "score-reveal-title");
+    await closed();
+    await menu("settings");
+    await el("#setting-target").fill("100");
+    await click("#view-scores");
+    assert.match(await overview.innerText(), /unreachable/i);
+    await menu("settings");
+    await el("#setting-target").fill("25");
+    await click("#view-scores");
+    assert.match(await overview.innerText(), /zero points/);
+    await menu("settings");
+    await el("#setting-target").fill("75");
+    await click("#view-scores");
+    await finalTotal.fill("10");
+    assert.match(await overview.innerText(), /10 pts/);
+    assert.match(await overview.innerText(), /whole points/);
+    await finalEarned.fill("0");
+    assert.equal(await text("#reveal-submit"), "Reveal final grade");
+    await finalEarned.fill("");
+    assert.match(await overview.innerText(), /10 pts/);
+    await action("review-target").click();
+    assert.equal(await active(), "predict-total");
     assert.equal(await el("#predict-total").inputValue(), "10");
-    assert.match(await text("#predict-total-source"), /recorded/);
-    assert.match(await text("#prediction-results"), /10 pts/);
+    await click("#view-scores");
+    await finalEarned.fill("6");
     await click("#view-plan");
     await click("#view-predictor");
     await fits();
@@ -108,9 +151,15 @@ async function check(browser, width) {
     await menu("compare");
     assert.match(await text(".compare-row"), /Reveal in Scores/);
     await click("#view-scores");
+    await click("#theme-toggle");
+    assert.equal(await text("#reveal-submit"), "Reveal final grade");
+    assert.doesNotMatch(await overview.ariaSnapshot(), /76\.20%/);
     const value = await reveal(el("#reveal-submit"), true);
     assert.match(value, /76\.20%/);
     assert.equal(await active(), "reveal-submit");
+    await click("#theme-toggle");
+    assert.equal(await text("#reveal-submit"), "View final grade");
+    assert.equal(await reveal(el("#reveal-submit"), false), value);
     await click("#view-plan");
     assert.match(await action("reveal-scenario").innerText(), /View/);
     assert.equal(await reveal(action("reveal-scenario"), false), value);
@@ -129,11 +178,9 @@ async function check(browser, width) {
     assert.match(await text("#predict-total-source"), /simulated/);
     await el("#predict-total").fill("25");
     assert.match(await text("#prediction-results"), /25 pts/);
-    await click("#view-scores");
-    assert.equal(await el("#predict-total").inputValue(), "25");
     await el("#predict-total").fill("");
     assert.equal(await el("#predict-total").inputValue(), "");
-    await click("#score-prediction-assumptions");
+    await el("#predict-expected").focus();
     await el("#view-predictor").waitFor();
     assert.equal(await el("#predict-total").inputValue(), "15");
     await click("#view-scores");
@@ -145,6 +192,11 @@ async function check(browser, width) {
     await score.fill("8");
     assert.equal(await text("#reveal-submit"), "Reveal final grade");
     await reveal(el("#reveal-submit"), true);
+    await finalEarned.fill("");
+    assert.equal(await el("#reveal-submit").count(), 0);
+    assert.doesNotMatch(await overview.ariaSnapshot(), /76[.]20%/);
+    await finalEarned.fill("6");
+    assert.equal(await text("#reveal-submit"), "Reveal final grade");
     await menu("settings");
     await el('[data-group="setting"][data-key="base"]').fill("0");
     await click("#view-scores");
@@ -158,31 +210,40 @@ async function check(browser, width) {
     await action("new-subject").click();
     await el("#subject-name").fill("Second subject");
     await click("#subject-submit");
-    assert.equal(await el("#predict-total").inputValue(), "");
+    assert.equal(await action("show-target").count(), 0);
     await record();
     await click("#view-plan");
     assert.match(await action("reveal-scenario").innerText(), /Reveal/);
     await el("#subject-switch").selectOption(firstSubject);
     assert.equal(await text("#reveal-submit"), "View final grade");
-    const coursework = el('[data-group="actual"][data-key="earned"]').nth(2);
+    const coursework = el(".score-category").filter({ hasText: "Quizzes, Assignments, Plates" }).locator('[data-key="earned"]');
     await coursework.fill("");
     const estimate = el('[data-group="reveal-estimate"]');
     assert.match(await overview.innerText(), /whole-category estimate/);
     assert.ok((await overview.boundingBox()).y >= (await estimate.boundingBox()).y + (await estimate.boundingBox()).height);
     await guidance.click();
-    assert.equal(await active(), await estimate.getAttribute("id"));
+    assert.equal(await active(), await coursework.getAttribute("id"));
     await estimate.fill("91.5"); // Same category grade as the recorded 9/10.
     await estimate.press("Tab");
     await closed();
     assert.match(await text("#recorded-overview"), /Projected final grade/);
     assert.equal(await text("#reveal-submit"), "Reveal final grade");
+    await finalEarned.fill("");
+    if (await action("show-target").count()) await action("show-target").click();
+    assert.match(await overview.innerText(), /whole-category estimates for Quizzes/);
+    const targetValue = await overview.locator(".projection-grade").innerText();
+    await action("review-target").click();
+    assert.equal(await el("#prediction-results .projection-grade").innerText(), targetValue);
+    await click("#view-scores");
+    await finalEarned.fill("6");
     await coursework.fill("9");
     assert.equal(await text("#reveal-submit"), "Reveal final grade");
     await action("remove-row").first().click();
     assert.match(await overview.innerText(), /Add an assessment in Written exams/);
     await guidance.click();
     assert.equal(await page.evaluate(() => document.activeElement.dataset.action), "add-row");
-    await click("#score-prediction-assumptions");
+    await click("#view-plan");
+    await click("#view-predictor");
     const missing = page.getByRole("button", { name: "Written exams needs an assessment" });
     const category = await missing.getAttribute("data-category");
     await missing.focus();
@@ -192,6 +253,20 @@ async function check(browser, width) {
     assert.ok(await el("button:focus").isVisible());
     await fits();
 
+    await menu("settings");
+    const finalType = el('select[data-key="kind"]').filter({ has: el('option[value="final"]:checked') });
+    const finalId = await finalType.getAttribute("data-category");
+    await el(`#cat-${finalId}-name`).fill("End-of-term assessment");
+    await click("#view-scores");
+    assert.match(await el(".score-category-name").last().innerText(), /End-of-term assessment/);
+    await menu("settings");
+    await finalType.selectOption("other");
+    await click("#view-scores");
+    assert.equal(await el(".score-category-hint").count(), 0);
+    assert.equal(await el(".score-category-name").nth(1).innerText(), "End-of-term assessment");
+    assert.equal(await action("show-target").count(), 0);
+
+    if (width === 320) await click("#theme-toggle");
     let sends = 0;
     await page.route("https://formspree.io/f/xbgowabv", async route => {
       const req = route.request();
@@ -221,6 +296,8 @@ async function check(browser, width) {
 (async () => {
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
   try {
+    await checkPreferenceFallbacks(browser, url);
+    await Promise.all([1280, 768, 390, 320].map(width => checkThemes(browser, url, width)));
     await Promise.all([1280, 390, 320].map(width => check(browser, width)));
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

@@ -19,13 +19,15 @@ Live app: [mygradetrack.vercel.app](https://mygradetrack.vercel.app)
 
 Open [dist/index.html](dist/index.html) in a browser, or serve the `dist` folder with VS Code Live Server. The calculator includes its fonts and works offline.
 
+GradeTrack follows your device’s light or dark appearance. Use the moon or sun beside **Help** to switch in one click. The browser remembers only that appearance choice on this device when local storage is available.
+
 In **Scores**, enter the score and total points for each assessment. For an exam score of 18 out of 25, enter **18** in **Exam score** and **25** in **Total exam points**. **Help** opens the guided tutorial and a sample subject with six example exams.
 
-The starter weights are 35% **Exams**, 35% **Final Exam**, 10% **Quizzes, Assignments, Plates**, and 20% **Boardwork, Seatwork, Oral Recitation**. Open **Subject options** → **Grading settings** to rename, remove, or reweight categories to match your syllabus. The weights must add up to 100%.
+The starter weights are 35% **Exams**, 10% **Quizzes, Assignments, Plates**, 20% **Boardwork, Seatwork, Oral Recitation**, and 35% **Final Exam**. Open **Subject options** → **Grading settings** to rename, remove, or reweight categories to match your syllabus. The weights must add up to 100%.
 
 Open **Plan ahead** to try different scores or find the score you need on the final. **Compare subjects** is under **Subject options**.
 
-Scores also shows a **Final exam target** card. Enter the final’s total points to see the required score as soon as the other recorded scores or explicit assumptions are sufficient. **Complete assumptions** opens the missing entries directly. Recorded assessments remain available under **Review recorded scores**, and question weighting and alternative final-assessment selection are under **Advanced prediction options**.
+Enter actual results on **Scores** and leave an upcoming final blank. Below the categories, **View final exam target** shows the required raw score immediately. When the final total is unknown, GradeTrack shows the required percentage if the assessment’s weight can be determined. **Review assumptions** opens **Plan ahead** for hypothetical scores, a custom final total, and question weights. A target can use a labeled whole-category estimate from Scores. Entering an individual trial for that category uses its assessment rows instead.
 
 Exam categories show their recorded average beside the entries. Longer categories include an add-assessment shortcut above their rows. **Subject options** also offers Rename and Remove, with confirmation before deleting a subject.
 
@@ -52,4 +54,4 @@ To verify receipt, sign in to Formspree, open **GradeTrack Feedback → Submissi
 
 ## Verify the calculation engine
 
-Run `node --test` from the project folder. The tests load the same calculation scripts used by the app. Node.js is only used for testing.
+Run `node --test` from the project folder. The tests load the same calculation scripts used by the app. Node.js is only used for testing. With Playwright and Chromium available, run `node tests/browser-workflows.cjs` for workflow and theme checks at 320, 390, 768, and 1280px. Set `BROWSER_CHANNEL=msedge` to use installed Microsoft Edge.
