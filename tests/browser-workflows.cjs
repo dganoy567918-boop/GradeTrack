@@ -7,6 +7,8 @@ const url = pathToFileURL(path.resolve(__dirname, "../dist/index.html")).href;
 
 const { checkThemes, checkPreferenceFallbacks, capture } = require("./theme-workflows.cjs");
 
+const { checkTutorial } = require("./tutorial-workflows.cjs");
+
 async function check(browser, width) {
   const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: width === 320 ? "reduce" : "no-preference" });
   page.setDefaultTimeout(6000);
@@ -24,6 +26,16 @@ async function check(browser, width) {
   const menu = async dest => {
     await click("#subject-tools summary");
     await click('#subject-tools [data-view="' + dest + '"]');
+  };
+  const checkTourResult = async expected => {
+    if (width !== 1280) return;
+    await click("#help-toggle");
+    await click("#tutorial-launch");
+    for (let step = 1; step < 5; step++) await click("#tutorial-next");
+    assert.match(await text("#tutorial-instructions"), expected);
+    assert.doesNotMatch(await text("#tutorial-instructions"), /76[.]20%/);
+    await closed();
+    await page.keyboard.press("Escape");
   };
   const record = async () => {
     for (const [name, score] of [["Exam 1", "8"], ["Coursework 1", "9"], ["Participation 1", "7"], ["Final Exam", "6"]]) {
@@ -93,6 +105,7 @@ async function check(browser, width) {
     await guidance.click();
     assert.equal(await active(), await el('[data-group="actual"][data-key="total"]').first().getAttribute("id"));
     await record();
+    await checkTourResult(/Reveal final grade to see your completed course grade/);
     const lastBox = await el(".score-category").last().boundingBox();
     assert.ok((await overview.boundingBox()).y >= lastBox.y + lastBox.height);
     assert.match(await overview.innerText(), /ready to reveal/);
@@ -104,10 +117,12 @@ async function check(browser, width) {
     const finalTotal = finalCategory.locator('[data-key="total"]');
     await finalEarned.fill("");
     await finalTotal.fill("");
+    await checkTourResult(/Choose View final exam target/);
     await action("show-target").click();
     assert.match(await overview.innerText(), /% raw/);
     assert.equal(await active(), "score-reveal-title");
     await closed();
+    await checkTourResult(/Choose Review assumptions/);
     await menu("settings");
     await el("#setting-target").fill("100");
     await click("#view-scores");
@@ -159,6 +174,7 @@ async function check(browser, width) {
     assert.equal(await active(), "reveal-submit");
     await click("#theme-toggle");
     assert.equal(await text("#reveal-submit"), "View final grade");
+    await checkTourResult(/View final grade to see your completed course grade/);
     assert.equal(await reveal(el("#reveal-submit"), false), value);
     await click("#view-plan");
     assert.match(await action("reveal-scenario").innerText(), /View/);
@@ -227,6 +243,7 @@ async function check(browser, width) {
     await estimate.press("Tab");
     await closed();
     assert.match(await text("#recorded-overview"), /Projected final grade/);
+    await checkTourResult(/projected grade using estimated coursework/);
     assert.equal(await text("#reveal-submit"), "Reveal final grade");
     await finalEarned.fill("");
     if (await action("show-target").count()) await action("show-target").click();
@@ -296,6 +313,9 @@ async function check(browser, width) {
 (async () => {
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL });
   try {
+    for (const theme of ["light", "dark"]) {
+      await Promise.all([1280, 768, 390, 320].map(width => checkTutorial(browser, url, width, theme)));
+    }
     await checkPreferenceFallbacks(browser, url);
     await Promise.all([1280, 768, 390, 320].map(width => checkThemes(browser, url, width)));
     await Promise.all([1280, 390, 320].map(width => check(browser, width)));

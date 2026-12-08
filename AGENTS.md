@@ -62,6 +62,8 @@ Preserve the maroon identity, Source Sans 3 body text, and Barlow Condensed head
 
 Use the centralized light and dark theme tokens in `dist/styles.css` for new components. Keep the icon-only theme button beside Help. Check contrast, focus, and responsive layouts in both themes.
 
+Keep the optional, restartable walkthrough in academic order: welcome, subject setup, actual scores, upcoming final, adaptive result, then Plan ahead. Match examples to the active worksheet or label them illustrative. Preserve student data, reveal authorization, and starting context. Make normal helper text useful independently and verify spotlight placement and keyboard exits in both themes.
+
 For a major redesign, inspect the existing workflow and identify specific usability problems. Present three distinct directions covering typography, colors, layout, and mood. Recommend one and get the owner's approval before implementing it. Check responsiveness and accessibility afterward. For small refinements, proceed within the requested scope. Use decorative effects, icons, gradients, shadows, and animation only when they serve the student's task or the established reveal experience.
 
 ## Engineering, verification, and release

@@ -727,14 +727,28 @@ body:has(.tutorial-dialog[open])::after {
 .tutorial-card {
   position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
-  width: min(24rem, calc(100% - 24px)); max-height: min(28rem, 55%);
+  width: min(24rem, calc(100% - 24px)); max-height: calc(100% - 24px);
   border: 1px solid var(--rule); border-radius: .375rem; background: var(--elevated);
   box-shadow: 0 1rem 3rem #30101c33; overflow: hidden;
 }
-.tutorial-dialog[data-placement="side"] .tutorial-card {
+.tutorial-dialog[data-placement="anchored"] .tutorial-card {
   left: var(--tutorial-card-left); top: var(--tutorial-card-top); bottom: auto; transform: none;
-  width: var(--tutorial-card-width); max-height: calc(100% - 24px);
+  width: var(--tutorial-card-width);
 }
+.tutorial-dialog[data-placement="center"] .tutorial-card {
+  top: 50%; bottom: auto; transform: translate(-50%, -50%);
+}
+#tutorial-meter {
+  display: block; width: 100%; height: 3px; margin-top: .55rem; border: 0;
+  appearance: none; background: var(--brand-hover); color: var(--on-brand-secondary);
+}
+#tutorial-meter::-webkit-progress-bar { background: var(--brand-hover); }
+#tutorial-meter::-webkit-progress-value { background: var(--on-brand-secondary); }
+#tutorial-meter::-moz-progress-bar { background: var(--on-brand-secondary); }
+#tutorial-note { color: var(--secondary-text); margin-top: .55rem; }
+#tutorial-inspect { width: 100%; }
+#tutorial-inspect[hidden], .tutorial-dialog.inspecting :is(.tutorial-step, .tutorial-header) { display: none; }
+.tutorial-dialog.inspecting .tutorial-card { grid-template-rows: auto; }
 .tutorial-header { padding: 1rem 1.25rem; background: var(--header); color: var(--on-brand); }
 .tutorial-header h2 { margin-bottom: .25rem; }
 .tutorial-header p { color: var(--on-brand-secondary); font-size: .9375rem; }
@@ -747,7 +761,7 @@ body:has(.tutorial-dialog[open])::after {
 }
 
 @media (max-height: 480px) {
-  .tutorial-card { max-height: 62%; }
+  .tutorial-card { max-height: min(77%, calc(100% - 24px)); }
   .tutorial-header, .tutorial-step { padding-block: .6rem; }
   .tutorial-header h2 { font-size: 1.5rem; }
   .tutorial-dialog-actions { padding-block: .35rem; }

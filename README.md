@@ -21,7 +21,7 @@ Open [dist/index.html](dist/index.html) in a browser, or serve the `dist` folder
 
 GradeTrack follows your device’s light or dark appearance. Use the moon or sun beside **Help** to switch in one click. The browser remembers only that appearance choice on this device when local storage is available.
 
-In **Scores**, enter the score and total points for each assessment. For an exam score of 18 out of 25, enter **18** in **Exam score** and **25** in **Total exam points**. **Help** opens the guided tutorial and a sample subject with six example exams.
+In **Scores**, enter the score and total points for each assessment. For an exam score of 18 out of 25, enter **18** in **Exam score** and **25** in **Total exam points**. Start the optional six-step tutorial from the welcome screen or **Help → Guided tutorial**. It explains your current subject, actual scores, upcoming final, the target or reveal card, and Plan ahead. Skip, finish, or press Escape to return to your work. **Help → Load sample** opens the Calculus example separately.
 
 The starter weights are 35% **Exams**, 10% **Quizzes, Assignments, Plates**, 20% **Boardwork, Seatwork, Oral Recitation**, and 35% **Final Exam**. Open **Subject options** → **Grading settings** to rename, remove, or reweight categories to match your syllabus. The weights must add up to 100%.
 

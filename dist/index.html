@@ -159,12 +159,15 @@
       <header class="tutorial-header">
         <h2 id="tutorial-title">How to use GradeTrack</h2>
         <p id="tutorial-progress"></p>
+        <progress id="tutorial-meter" max="6" value="1" aria-hidden="true"></progress>
       </header>
-      <div class="tutorial-step">
-        <h3 id="tutorial-step-title" tabindex="-1" autofocus aria-describedby="tutorial-progress tutorial-step-copy"></h3>
+      <div class="tutorial-step" id="tutorial-instructions">
+        <h3 id="tutorial-step-title" tabindex="-1" autofocus aria-describedby="tutorial-progress tutorial-step-copy tutorial-note"></h3>
         <p id="tutorial-step-copy"></p>
+        <p id="tutorial-note"></p>
       </div>
       <div class="tutorial-dialog-actions">
+        <button type="button" class="button" id="tutorial-inspect" aria-controls="tutorial-instructions" aria-expanded="true" hidden>Show highlighted area</button>
         <button class="button text-button tutorial-skip" type="button" data-action="skip-tutorial"
           aria-labelledby="tutorial-skip-label" aria-describedby="tutorial-skip-caption">
           <span id="tutorial-skip-label">Skip tutorial</span>
