@@ -6,6 +6,28 @@ GradeTrack is a browser-based university grade calculator. It helps students rec
 
 Live app: [mygradetrack.vercel.app](https://mygradetrack.vercel.app)
 
+## Application Preview
+
+### Scores
+
+![GradeTrack scores and exam calculation](docs/screenshots/01-scores.png)
+
+### Final Exam Target
+
+![Final exam score needed to pass](docs/screenshots/02-final-exam-target.png)
+
+### Plan Ahead
+
+![Final exam target shown in points](docs/screenshots/03-plan-ahead.png)
+
+### Try Different Scores
+
+![GradeTrack score simulation](docs/screenshots/04-score-simulation.png)
+
+### Projected Grade Reveal
+
+![GradeTrack projected final grade reveal](docs/screenshots/05-projected-grade.png)
+
 ## What it does
 
 - Record scores for exams, final exams, and coursework.
